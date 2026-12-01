@@ -2268,12 +2268,85 @@ static void al_table(void)
             al_count, al_nst, al_fail, al_lost);
 }
 
+/* PULSAR_DEMO=OUT: a 60 s demo from the firmware's own code (this host build of it): every frame of the screen
+ * (OUT/frames.rgb, 240x240 RGB24 at 30 fps) and the sound (OUT/audio.wav, 44.1 kHz stereo), as the FM-1 plays them;
+ * the script of what is pressed is below; OUT/captions.txt: when each caption shows (for ffmpeg) */
+static FILE *dm_v, *dm_a, *dm_c;
+static uint32_t dm_n, dm_frames;
+static void dm_frame(int splash_ms)
+{
+    uint32_t i, k;
+    int32_t o[2 * CTL];
+    int16_t buf[2 * CTL];
+    for (k = 0; k < (uint32_t)FS / 30u / CTL + ((dm_frames % 3u) == 0u ? 1u : 0u); k++) {
+        mix_block(o, CTL);
+        for (i = 0; i < 2u * CTL; i++) buf[i] = (int16_t)clamp(o[i], -32768, 32767);
+        fwrite(buf, 2, 2u * CTL, dm_a); dm_n += CTL;
+    }
+    fm1_ms += 33u;
+    if (splash_ms >= 0) draw_splash_frame((uint32_t)splash_ms);
+    else { pz_input(); pz_poll(); pz_draw(); }
+    for (i = 0; i < 240u * 240u; i++) {
+        const uint16_t c = swap16(host_screen[i]);
+        const uint8_t b[3] = {(uint8_t)((c >> 11) * 255u / 31u), (uint8_t)(((c >> 5) & 63u) * 255u / 63u), (uint8_t)((c & 31u) * 255u / 31u)};
+        fwrite(b, 1, 3, dm_v);
+    }
+    dm_frames++;
+}
+static void dm_for(double sec) { uint32_t n = (uint32_t)(sec * 30.0), i; for (i = 0; i < n; i++) dm_frame(-1); }
+static void dm_cap(double t0, double t1, const char *txt) { fprintf(dm_c, "%.2f %.2f %s\n", t0, t1, txt); }
+static void dm_key(int black, uint32_t place, int down)
+{
+    uint32_t k;
+    for (k = 0; k < 27u; k++) if ((uint32_t)key_black(k) == (uint32_t)black && key_place(k) == place) break;
+    if (down) { fm1_in.notes |= 1u << k; host_notes |= 1u << k; } else fm1_in.notes &= ~(1u << k);
+}
+static void dm_btn(uint32_t label) { host_pressed |= 1u << panel.btn[label]; }
+static double dm_t(void) { return dm_frames / 30.0; }
+static void pulsar_demo(const char *out)
+{
+    char p[600];
+    uint32_t i;
+    double t;
+    snprintf(p, sizeof p, "%s/frames.rgb", out); dm_v = fopen(p, "wb");
+    snprintf(p, sizeof p, "%s/audio.raw", out); dm_a = fopen(p, "wb");
+    snprintf(p, sizeof p, "%s/captions.txt", out); dm_c = fopen(p, "w");
+    if (!dm_v || !dm_a || !dm_c) { fprintf(stderr, "cannot write the demo in %s\n", out); exit(1); }
+    rep = fopen("/dev/null", "w");                                   /* (the lint's findings: not here) */
+    state();
+    song.master_q12 = 3600;
+    for (i = 0; i < 132u; i++) dm_frame((int)(i * 33u));             /* the splash */
+    pz.booted = 0; pz_poll();
+    dm_cap(0.0, 4.3, "PULSAR on the M-VAVE FM-1 - a drum machine for broken beats");
+    pz_entry_load(3); transport_req = 1;                               /* JUNGLE */
+    t = dm_t(); dm_for(7.0); dm_cap(t, dm_t(), "JUNGLE - real breaks, chopped and auto-pitched to the tempo");
+    t = dm_t(); dm_btn(B_OCTUP); dm_for(3.5); dm_btn(B_OCTUP); dm_for(3.5); dm_cap(t, dm_t(), "OCT+ GENERATE - the web version's patterns, hit for hit");
+    t = dm_t(); dm_key(0, 8, 1); dm_for(0.15); dm_key(0, 8, 0); dm_for(1.6); dm_key(0, 8, 1); dm_for(0.15); dm_key(0, 8, 0);
+    dm_key(0, 12, 1); dm_for(1.3); dm_key(0, 12, 0); dm_for(1.5); dm_cap(t, dm_t(), "11 one-key tricks: STUTTER, TAPE STOP...");
+    t = dm_t(); pz_entry_load(0); dm_for(3.0); dm_key(0, 13, 1); dm_for(2.6); dm_key(0, 13, 0); dm_for(2.0);
+    dm_cap(t, dm_t(), "BIG BEAT - hold FILTER, let go");
+    t = dm_t(); pz_entry_load(1); dm_for(2.5); dm_btn(B_ARP); dm_for(2.0); dm_btn(B_ARP); dm_btn(B_ARP); dm_for(3.0);
+    dm_cap(t, dm_t(), "BRAINDANCE - scenes A-D change on the bar");
+    t = dm_t(); pz_entry_load(13); dm_for(2.0); dm_key(0, 10, 1); dm_for(1.0); dm_key(0, 10, 0); dm_for(2.5);
+    dm_cap(t, dm_t(), "FRACTAL RHYTHM - DRILL");
+    t = dm_t(); pz_entry_load(16); dm_for(2.5); dm_key(1, 10, 1); dm_for(1.7); dm_key(1, 10, 0); dm_for(2.5);
+    dm_cap(t, dm_t(), "RIOT MACHINE - hold DROP... and back");
+    t = dm_t(); pz_entry_load(PZ_NSTY + 13u); dm_btn(B_SEQ); dm_for(5.5);
+    dm_cap(t, dm_t(), "AUTO - it plays a whole arrangement by itself");
+    t = dm_t(); dm_btn(B_HOME); dm_for(1.6); dm_btn(B_HOME); dm_btn(B_HOME); dm_btn(B_HOME); dm_for(0.2);
+    transport_req = 2; dm_for(0.8);
+    dm_cap(t, dm_t() + 0.1, "Free and open source - Dark Funk Durcal design - built at Polaris Sound Lab");
+    fclose(dm_v); fclose(dm_c);
+    fclose(dm_a);
+    printf("demo: %u frames, %u samples (%.1f s)\n", dm_frames, dm_n, dm_n / (double)FS);
+}
 int main(int argc, char **argv)
 {
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
     static const char *const SHOW[] = {"GREY", "MONO", "GREEN", "PAPER", "NIGHT", "COSMOS"};   /* (COSMOS: the manual's pictures) */   /* (NIGHT: #50, to review) */
+    if (getenv("PULSAR_DEMO")) { pulsar_demo(getenv("PULSAR_DEMO")); return 0; }
     if (getenv("AN_SPLASH")) {                       /* ANDROMEDA: the boot animation's frames, OUT/ppm/COSMOS_splash_<ms> */
         static const uint32_t T[] = {600, 1300, 1700, 2100, 2700, 3200, 3800, 4600};
         char nm[32];
@@ -2321,6 +2394,11 @@ int main(int argc, char **argv)
         pz.info = 1; pz.sig = ~0u; pz_draw(); write_ppm(out, "PULSAR", "es_info1");
         pz.info = 2; pz.sig = ~0u; pz_draw(); write_ppm(out, "PULSAR", "es_info2"); pz.info = 0;
         pz.hot_ms = fm1_ms | 1u; pz.hot_what = 40u + TR_FILL; pz.sig = ~0u; pz_draw(); pz_draw(); write_ppm(out, "PULSAR", "es_hot_trick"); pz.hot_ms = 0;
+        pz.motion[3] = 1; pz.motion[11] = 4; pz.sig = ~0u; song.playing = 1; pz_draw(); pz_draw(); write_ppm(out, "PULSAR", "motion");
+        pz.mem = 1; pz.slot = 1; pz.sig = ~0u; song.playing = 0; pz_draw(); write_ppm(out, "PULSAR", "memory");
+        lang_es = 1; pz.sig = ~0u; pz_draw(); write_ppm(out, "PULSAR", "es_memory"); pz.mem = 0;
+        pz.info = 3; pz.sig = ~0u; pz_draw(); write_ppm(out, "PULSAR", "es_setup"); lang_es = 0;
+        pz.sig = ~0u; pz_draw(); write_ppm(out, "PULSAR", "setup"); pz.info = 0; memset(pz.motion, 0, sizeof pz.motion);
         lang_es = 0; song.playing = 0;
         fclose(rep);
         return 0;

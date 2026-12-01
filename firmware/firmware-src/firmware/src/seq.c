@@ -919,11 +919,22 @@ static void seq_start(void)
     perf_start();                                  /* perform.c: its 1/16 grid too */
 }
 
+/* PULSAR: the sequencer's notes to MIDI OUT (USB and TRS) when on: part n on channel 10 + n (KIT A on 10, the GM drums'
+ * channel, with its lanes' GM notes; the breaks their slices from C4); off by default (pulsar.c SETUP) */
+static volatile uint8_t seq_midi_out;
+static void seq_midi(const track_t *t, uint32_t note, uint32_t vel)
+{
+    const uint32_t ch = (9u + trk_index(t)) & 15u;
+    if (vel) midi_out_event(0x09u | (0x90u | ch) << 8 | (note & 127u) << 16 | (vel & 127u) << 24);
+    else midi_out_event(0x08u | (0x80u | ch) << 8 | (note & 127u) << 16);
+}
 static void seq_release(track_t *t)
 {
     uint32_t i;
-    for (i = 0; i < t->seq_n; i++)
+    for (i = 0; i < t->seq_n; i++) {
         trk_note_off(t, t->seq_notes[i]);
+        if (seq_midi_out) seq_midi(t, t->seq_notes[i], 0);
+    }
     t->seq_n = 0;
     t->seq_hold = 0;
     t->slide_glide = 0;                             /* live MONO / LEG keys must not glide after it */
@@ -1054,8 +1065,10 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
     if (!slide_in)
         seq_release(t);
     for (i = 0; i < m; i++)
-        if (!((sk >> i) & 1u))
+        if (!((sk >> i) & 1u)) {
             trk_note_on(t, nn[i], vv[i]);
+            if (seq_midi_out) seq_midi(t, nn[i], vv[i] ? vv[i] : 1u);
+        }
     if (slide_in)                                   /* release what is not held over */
         for (i = 0; i < t->seq_n; i++) {
             for (j = 0; j < m && nn[j] != t->seq_notes[i]; j++)

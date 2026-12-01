@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PULSAR · FM-1 cheat sheet</title>
+<style>
+:root{--ink:#0a0b10;--card:#181a22;--line:#30333e;--copy:#eceff5;--mute:#8c92a0;--c:#46e0ff;--p:#ff2e6a;--l:#c6ff3d}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--copy);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{margin:0;font-size:44px;letter-spacing:-.04em;font-weight:900}h1 span{color:var(--c)}
+.sub{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.lang{background:none;border:1px solid var(--line);color:var(--copy);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+table{width:100%;border-collapse:collapse}td{padding:4px 0;vertical-align:top;border-bottom:1px solid #22252e}
+td:first-child{white-space:nowrap;padding-right:12px;font-weight:700;color:var(--l);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+tr:last-child td{border-bottom:0}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0 2px}
+.k{border-radius:5px;padding:6px 2px;text-align:center;font-size:10px;font-weight:800;letter-spacing:.03em}
+.kb{background:#2b2e38;color:var(--copy)}.kw{background:#e9ecf2;color:#111}.kt{background:var(--p);color:#fff}
+.small{color:var(--mute);font-size:12.5px}
+footer{margin-top:22px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+a{color:var(--c)}a.don{color:var(--p);text-decoration:none;font-weight:700}
+@media print{body{background:#fff;color:#000}.card{background:#fff;border-color:#bbb}td:first-child{color:#000}.lang{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>PUL<span>SAR</span> · FM-1</h1><div class="sub" data-t="sub">a drum machine for broken beats · cheat sheet</div></div>
+ <button class="lang" id="lang">ES</button>
+</header>
+
+<div class="grid">
+ <section class="card"><h2 data-t="kn">Knobs</h2><table>
+  <tr><td>PRESETS</td><td data-t="k1">STYLE (19) and the 18 community SCENES</td></tr>
+  <tr><td>ALGORITHM</td><td data-t="k2">KIT: the style's own or 9 more</td></tr>
+  <tr><td>SELECT</td><td data-t="k3">TEMPO</td></tr>
+  <tr><td>K1–K4</td><td data-t="k4">the page you picked (below)</td></tr>
+ </table></section>
+
+ <section class="card"><h2 data-t="pg">Knob pages</h2><table>
+  <tr><td>SCL</td><td>GROOVE · SWING · DENSITY · ROLLS · CHAOS</td></tr>
+  <tr><td>ENV</td><td>KIT · TUNE · DECAY · SNAP · DRIVE</td></tr>
+  <tr><td>LFO</td><td data-t="p3">BREAK · PITCH (AUTO = to the tempo) · DECAY · TONE · BREAK (FUNKY RIOT BIG, USR1–3)</td></tr>
+  <tr><td>GLO</td><td>MIX · DRUMS · BREAKS · SPACE · PUMP</td></tr>
+ </table></section>
+
+ <section class="card"><h2 data-t="bt">Buttons</h2><table>
+  <tr><td>PLAY</td><td data-t="b1">play / stop</td></tr>
+  <tr><td>OCT+</td><td data-t="b2">GENERATE: the next pattern (then mutations)</td></tr>
+  <tr><td>OCT−</td><td data-t="b3">VARY: a drummer playing it again</td></tr>
+  <tr><td>ARP</td><td data-t="b4">SCENE A GROOVE · B VARIATION · C BREAKDOWN · D PEAK (on the bar)</td></tr>
+  <tr><td>SEQ</td><td data-t="b5">AUTO: a whole arrangement, intro to drop</td></tr>
+  <tr><td>REC</td><td data-t="b6">record the pads and the tricks · hold: clear the tricks</td></tr>
+  <tr><td>SAVE</td><td data-t="b7">UNDO · hold: MEMORY A–D (OCT+ save, OCT− load)</td></tr>
+  <tr><td>FX</td><td data-t="b8">TAP TEMPO</td></tr>
+  <tr><td>EDIT</td><td>English / Español</td></tr>
+  <tr><td>HOME</td><td data-t="b9">controls · keys · SETUP (clock USB, MIDI OUT, MIDI IN)</td></tr>
+ </table></section>
+
+ <section class="card"><h2 data-t="ky">Keys</h2>
+  <div class="small" data-t="kyb">Black keys 1–8 · PADS (KIT A)</div>
+  <div class="keys"><div class="k kb">KICK</div><div class="k kb">SNARE</div><div class="k kb">CLAP</div><div class="k kb">HAT</div><div class="k kb">OPEN</div><div class="k kb">TOM</div><div class="k kb">RIM</div><div class="k kb">BELL</div></div>
+  <div class="small" data-t="kyw">White keys 1–8 · MUTES (tap)</div>
+  <div class="keys"><div class="k kw">KICK</div><div class="k kw">SNARE</div><div class="k kw">CLAP</div><div class="k kw">HATS</div><div class="k kw">PERC</div><div class="k kw">LAYER</div><div class="k kw">BRK A</div><div class="k kw">BRK B</div></div>
+  <div class="small" data-t="kyt">White 9–16 and black 9–11 · TRICKS (tap = latch, hold = while held)</div>
+  <div class="keys"><div class="k kt">STUTTER</div><div class="k kt">ROLL</div><div class="k kt">DRILL</div><div class="k kt">REVERSE</div><div class="k kt">TAPE</div><div class="k kt">FILTER</div><div class="k kt">DUB</div><div class="k kt">FILL</div></div>
+  <div class="keys" style="grid-template-columns:repeat(8,1fr)"><div class="k kt">CRUSH</div><div class="k kt">WARP</div><div class="k kt">DROP</div></div>
+ </section>
+
+ <section class="card"><h2 data-t="sc">The screen</h2><table>
+  <tr><td data-t="s1h">Grid</td><td data-t="s1">KIT A's 8 lanes, the layer, the two breaks (slice = bar height); bright = accent, hollow = a chance, dots = a roll, white marks on top = recorded tricks</td></tr>
+  <tr><td>A B C D</td><td data-t="s2">the scene playing (filled) and the one coming (framed)</td></tr>
+  <tr><td data-t="s3h">Pulsar</td><td data-t="s3">turns once a bar, flares with the kick</td></tr>
+ </table></section>
+
+ <section class="card"><h2 data-t="da">With a computer</h2><table>
+  <tr><td>USB AUDIO</td><td data-t="d1">record PULSAR straight into your DAW (one cable)</td></tr>
+  <tr><td>CLOCK USB</td><td data-t="d2">follows your DAW's tempo and play (HOME ×3, K1)</td></tr>
+  <tr><td>MIDI OUT</td><td data-t="d3">the pattern as MIDI: KIT A ch 10, KIT B ch 11, breaks ch 12–13 (K2)</td></tr>
+  <tr><td>EDITOR</td><td data-t="d4"><a href="editor.html">send your own breaks</a> to USR1–3 · back up</td></tr>
+ </table></section>
+</div>
+
+<footer>
+ <span><a href="./">Install</a> · <a href="https://drophlex.github.io/PULSAR/" data-t="web">Play it in the browser</a> · <a href="https://github.com/drophlex/PULSAR-FM1">GitHub</a></span>
+ <span>Dark Funk Durcal design · <span data-t="built">built at</span> Polaris Sound Lab · Mérida, Yucatán · <a class="don" href="https://www.paypal.com/donate/?business=drophlex%40gmail.com&amp;no_recurring=0&amp;item_name=PULSAR&amp;currency_code=USD" data-t="don">♥ Donate</a></span>
+</footer>
+</main>
+<script>
+const ES={sub:"una caja de ritmos para beats rotos · hoja de controles",kn:"Perillas",k1:"ESTILO (19) y las 18 ESCENAS de la comunidad",k2:"KIT: el del estilo o 9 más",k3:"TEMPO",k4:"la página que elegiste (abajo)",
+pg:"Páginas de perillas",p3:"BREAK · TONO (AUTO = al tempo) · CAÍDA · COLOR · BREAK (FUNKY RIOT BIG, USR1–3)",bt:"Botones",b1:"tocar / parar",b2:"GENERAR: el siguiente patrón (luego mutaciones)",
+b3:"VARIAR: como si un baterista lo volviera a tocar",b4:"ESCENA A GROOVE · B VARIACIÓN · C BAJADA · D CUMBRE (al compás)",b5:"AUTO: un arreglo completo, de la intro al drop",
+b6:"graba los pads y los trucos · mantener: borra los trucos",b7:"DESHACER · mantener: MEMORIA A–D (OCT+ guarda, OCT− carga)",b8:"TAP TEMPO",b9:"controles · teclas · AJUSTES (reloj USB, MIDI OUT, MIDI IN)",
+ky:"Teclas",kyb:"Negras 1–8 · PADS (KIT A)",kyw:"Blancas 1–8 · SILENCIOS (un toque)",kyt:"Blancas 9–16 y negras 9–11 · TRUCOS (toque = fijo, mantener = mientras lo sostienes)",
+sc:"La pantalla",s1h:"Cuadrícula",s1:"los 8 carriles del KIT A, la capa, los dos breaks (slice = altura); brillante = acento, hueco = probabilidad, puntos = redoble, marcas blancas arriba = trucos grabados",
+s2:"la escena que suena (rellena) y la que viene (con marco)",s3h:"Pulsar",s3:"da una vuelta por compás y destella con el bombo",da:"Con computadora",
+d1:"graba PULSAR directo en tu DAW (un solo cable)",d2:"sigue el tempo y el play de tu DAW (HOME ×3, K1)",d3:"el patrón en MIDI: KIT A canal 10, KIT B 11, breaks 12–13 (K2)",
+d4:'<a href="editor.html">envía tus propios breaks</a> a USR1–3 · respaldo',web:"Tócalo en el navegador",built:"hecho en",don:"♥ Donar"};
+const EN={};document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.innerHTML);
+let es=(navigator.language||'').startsWith('es')&&false;
+function apply(){document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;e.innerHTML=(es&&ES[k])?ES[k]:EN[k]});document.getElementById('lang').textContent=es?'EN':'ES';document.documentElement.lang=es?'es':'en'}
+document.getElementById('lang').onclick=()=>{es=!es;apply()};
+</script>
+</body>
+</html>
