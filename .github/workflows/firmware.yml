@@ -1,0 +1,95 @@
+name: Build PULSAR for the FM-1 (firmware)
+on:
+  push:
+    branches: [main, fm1-firmware]
+    paths: ['firmware/**', 'ui/model.js', 'ui/families.js', 'ui/lab.js', 'sounds/breaks/**', 'sounds/breaks hifi/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  VERSION: 1.8.2-pz1
+  IDENTITY: FM-1_962
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Tools (Pillow, fontTools; the JieLi toolchain)
+        run: |
+          pip install Pillow fonttools
+          sh firmware/firmware-src/tools/get_toolchain.sh "$HOME/.jieli"
+      - name: Three files of the JieLi AC79 SDK (Apache-2.0)
+        run: |
+          set -e
+          for url in https://github.com/Jieli-Tech/fw-AC79_AIoT_SDK.git https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git; do
+            rm -rf "$HOME/sdk"
+            if git clone --depth 1 --filter=blob:none --sparse --branch AC79NN_SDK_V1.2.1_2023-12-13 "$url" "$HOME/sdk"; then
+              git -C "$HOME/sdk" sparse-checkout set cpu/wl82/tools && break
+            fi
+          done
+          ls -la "$HOME/sdk/cpu/wl82/tools/uboot.boot" "$HOME/sdk/cpu/wl82/tools/cfg_tool.bin" "$HOME/sdk/cpu/wl82/tools/cfg/eq_cfg_hw.bin"
+      - name: The web version's patterns (its own generator), the Spanish screen
+        run: |
+          node firmware/tools/gen_pulsar_tables.mjs
+          python3 firmware/tools/gen_lang.py
+          git diff --stat -- firmware/firmware-src/firmware/src
+      - name: Build
+        working-directory: firmware/firmware-src
+        run: |
+          export JIELI_TOOLCHAIN="$HOME/.jieli/toolchain" AC79_SDK="$HOME/sdk"
+          ./build.sh --release "$VERSION" --identity "$IDENTITY"
+          ls -la build/felucca-$VERSION.fwsc build/felucca.bin
+          python3 -c "import sys; n=len(open('build/felucca.bin','rb').read()); print('app', n, 'B of', 0x8DFBC, '-', 0x8DFBC-n, 'B free')"
+      - name: Host tests (PULSAR against the web version, the breaks, UI, audio, sequencer, storage, the updater)
+        working-directory: firmware/firmware-src
+        run: |
+          export AC79_SDK="$HOME/sdk"
+          cp build/felucca-$VERSION.fwsc build/felucca.fwsc
+          sh tests/run_tests.sh
+      - name: PULSAR's screens (splash, styles, scenes, tricks, info, Spanish)
+        working-directory: firmware/firmware-src
+        run: |
+          HALI="-Ifirmware/hal -Ifirmware/bsp/chip -Ifirmware/bsp/boards/fm1 -Ifirmware/src"
+          cc -O1 -w "-DFELUCCA_VERSION=\"$VERSION\"" $HALI -Ibuild/gen -Itests -o build/pz_render tests/ui_render.c -lm
+          mkdir -p build/pz/ppm && PULSAR_SHOTS=1 build/pz_render build/pz
+          python3 -c "import glob; from PIL import Image; [Image.open(f).save(f[:-4] + '.png') for f in glob.glob('build/pz/ppm/*.ppm')]"
+      - name: Installer
+        run: |
+          mkdir -p firmware/install
+          cp firmware/firmware-src/build/felucca-$VERSION.fwsc PULSAR-FM1-$VERSION.fwsc
+          python3 firmware/tools/make_installer.py PULSAR-FM1-$VERSION.fwsc "$VERSION" "$IDENTITY" firmware/index.html
+          cp PULSAR-FM1-$VERSION.fwsc PULSAR-FM1.fwsc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PULSAR-FM1-${{ env.VERSION }}
+          path: |
+            PULSAR-FM1.fwsc
+            firmware/index.html
+            firmware/firmware-src/build/pz/ppm/*.png
+            firmware/firmware-src/build/pulsar_demo/*.wav
+      - name: Keep the installer in the repository (the web link)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add firmware/index.html
+          git commit -m "PULSAR FM-1 firmware installer $VERSION (built by CI)" || exit 0
+          git pull --rebase && git push
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fm1-v${{ env.VERSION }}-r${{ github.run_number }}
+          name: PULSAR ${{ env.VERSION }} for the M-VAVE FM-1 (firmware)
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: false
+          fail_on_unmatched_files: false
+          files: |
+            PULSAR-FM1.fwsc
+            firmware/index.html
+          body: |
+            PULSAR — a drum machine for broken beats, native on the M-VAVE FM-1 · Dark Funk Durcal design · built at Polaris Sound Lab · Mérida, Yucatán
+            Install: open https://drophlex.github.io/PULSAR/firmware/ in Chrome or Edge with the FM-1 on USB and press Install (it backs up first and can take you back to the official firmware). Or download index.html from this release and open it.
+            PULSAR-FM1.fwsc is the firmware package. Free and open source (GPL-3.0, on Felucca 1.8.2's drivers by Hügelton Instruments).

@@ -6,6 +6,7 @@ Dark Funk Durcal design · built at <b>Polaris Sound Lab</b>, Mérida, Yucatán,
 <p align="center">
 <a href="https://drophlex.github.io/PULSAR/"><b>▶ Play it in your browser</b></a> &nbsp;·&nbsp;
 <a href="#-ableton-live--mac-vst3--au"><b>🎛 Ableton / Mac plug-in</b></a> &nbsp;·&nbsp;
+<a href="https://drophlex.github.io/PULSAR/firmware/"><b>🎹 Install on the FM-1</b></a> &nbsp;·&nbsp;
 <a href="manual/PULSAR-Manual-EN.pdf"><b>📘 Manual (English)</b></a> &nbsp;·&nbsp;
 <a href="manual/PULSAR-Manual-ES.pdf"><b>Manual (Español)</b></a> &nbsp;·&nbsp;
 <a href="https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=PULSAR&currency_code=USD"><b>♥ Donate</b></a>
@@ -26,7 +27,7 @@ Illustrated, in English and Spanish, one for each edition:
 |---|---|---|---|
 | 🎛 **Plug-in** (VST3 · AU · App, Ableton Live) | [EN](manual/PULSAR-VST-Manual-EN.pdf) | [ES](manual/PULSAR-VST-Manual-ES.pdf) | [EN + ES](manual/PULSAR-VST-Manual-EN-ES.pdf) |
 | 🌐 **Web** | [EN](manual/PULSAR-Web-Manual-EN.pdf) | [ES](manual/PULSAR-Web-Manual-ES.pdf) | [EN + ES](manual/PULSAR-Web-Manual-EN-ES.pdf) |
-| 🎹 **M-VAVE FM-1** (as a controller; the native firmware is in development) | [EN](manual/PULSAR-FM1-Manual-EN.pdf) | [ES](manual/PULSAR-FM1-Manual-ES.pdf) | [EN + ES](manual/PULSAR-FM1-Manual-EN-ES.pdf) |
+| 🎹 **M-VAVE FM-1** (as a controller; the [native firmware](https://drophlex.github.io/PULSAR/firmware/) is below) | [EN](manual/PULSAR-FM1-Manual-EN.pdf) | [ES](manual/PULSAR-FM1-Manual-ES.pdf) | [EN + ES](manual/PULSAR-FM1-Manual-EN-ES.pdf) |
 
 The complete manual (every edition together): [EN](manual/PULSAR-Manual-EN.pdf) · [ES](manual/PULSAR-Manual-ES.pdf) · [EN + ES](manual/PULSAR-Manual-EN-ES.pdf)
 
@@ -81,9 +82,22 @@ Then go to Ableton → *Settings → Plug-ins → Use VST3 Plug-in System Folder
 
 133 sounds, every one free to share — from the best free drum libraries: **SM Drums** (public domain), **Big Rusty Drums**, **Frankensnare**, **Unruly Drums** and **Gogodze Phu Vol II** by Karoryfer Samples (CC0), classic rhythm machines (public domain), and breaks and designed sounds made in PULSAR (CC0). Details: [sounds/CREDITS.md](sounds/CREDITS.md).
 
+## 🎹 M-VAVE FM-1 (native firmware · beta)
+
+PULSAR runs **inside the FM-1** — no computer needed. Open **[the installer](https://drophlex.github.io/PULSAR/firmware/)** in Chrome or Edge with the FM-1 on a USB-C data cable and press **Install** (it backs up your music first and can take you back to the official firmware).
+
+- **The web's patterns, hit for hit**: 13 styles, the 6 families and the 18 Polaris community scenes, 6 patterns each, written by PULSAR's own generator. **OCT+** GENERATE · **OCT-** VARY · **SAVE** UNDO.
+- **Four parts**: KIT A and a layer KIT B (Felucca's DRUM kits: 80 · 10 · 66 · 55 · 77 · DEEP · TIGHT · PERC) and **two real breaks** (FUNKY, RIOT, BIG — CC0, 16 slices, auto-pitched to the tempo, jungle style).
+- **Every bar is alive**: each hit keeps its own chance, ratchet and condition; DENSITY, ROLLS and CHAOS on the knobs.
+- **Scenes A–D** (GROOVE · VARIATION · BREAKDOWN · PEAK) on the bar with **ARP**, and **AUTO** (**SEQ**): it plays a whole arrangement by itself — intro, fills, a build with a riser, the drop.
+- **The keys**: black 1–8 are pads (record them with **REC**), white 1–8 mute KICK SNARE CLAP HATS PERC LAYER BREAK A/B, and 11 one-key tricks: STUTTER ROLL DRILL REVERSE TAPE FILTER DUB FILL CRUSH WARP DROP (tap = latch, hold = momentary).
+- Four knob pages (**SCL** GROOVE · **ENV** KIT · **LFO** BREAK · **GLO** MIX), **FX** tap tempo, **EDIT** English / Español, **HOME** the controls and credits.
+
+Built on [Felucca 1.8.2](https://github.com/hugelton/Felucca)'s drivers (GPL-3.0, Hügelton Instruments); source and host tests in [`firmware/`](firmware/). The firmware is new: please report anything odd on GitHub.
+
 ## Coming next
 
-- **M-VAVE FM-1 firmware**, in development.
+- The FM-1 manual for the native firmware.
 
 ## Build
 
@@ -113,7 +127,9 @@ PULSAR es una caja de ritmos para big beat, braindance, drill'n'bass, jungle y t
 - **Candado, dado y mutar** por pista.
 - **Resamplear** y **soltar tus samples** en cualquier pista.
 - **Aprender MIDI** con clic derecho.
-- **Deshacer y rehacer**, y **salida MIDI** del secuenciador. **FM-1:** en desarrollo.
+- **Deshacer y rehacer**, y **salida MIDI** del secuenciador.
+
+**M-VAVE FM-1 (firmware nativo · beta):** abre **[el instalador](https://drophlex.github.io/PULSAR/firmware/)** en Chrome o Edge con el FM-1 por USB → **Install** (primero respalda tu música y puede regresarte al firmware oficial). Los patrones de la web golpe por golpe (13 estilos, 6 familias, 18 escenas de la comunidad), dos kits y dos breaks reales, escenas A–D en el compás, **AUTO** arma un tema completo, teclas negras = pads, blancas = silencios, y 11 trucos a una tecla. **EDIT** cambia a español.
 
 📘 **Manuales en español:** [plug-in](manual/PULSAR-VST-Manual-ES.pdf) · [web](manual/PULSAR-Web-Manual-ES.pdf) · [FM-1](manual/PULSAR-FM1-Manual-ES.pdf) · [completo](manual/PULSAR-Manual-ES.pdf)
 

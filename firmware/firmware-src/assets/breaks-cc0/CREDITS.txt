@@ -1,0 +1,6 @@
+PULSAR FM-1: the SLICE engine's three built-in breaks (BREAK = FUNKY, RIOT, BIG): the first bar of three breaks of PULSAR's
+own sound library (sounds/CREDITS.md in the PULSAR repository), played and recorded in PULSAR:
+  funky_101.wav  "brk funky 101", played on Gogodze Phu Vol II (Karoryfer Samples)           CC0 1.0
+  riot_136.wav   "brk riot 136", played on Gogodze Phu Vol II (Karoryfer Samples)            CC0 1.0
+  big_120.wav    "brk big 120", played on SM Drums (Public Domain) + Big Rusty Drums (CC0 1.0)  CC0 1.0
+No loop or recording of any record or artist is used.
