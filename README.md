@@ -91,7 +91,11 @@ PULSAR runs **inside the FM-1** — no computer needed. Open **[the installer](h
 - **Every bar is alive**: each hit keeps its own chance, ratchet and condition; DENSITY, ROLLS and CHAOS on the knobs.
 - **Scenes A–D** (GROOVE · VARIATION · BREAKDOWN · PEAK) on the bar with **ARP**, and **AUTO** (**SEQ**): it plays a whole arrangement by itself — intro, fills, a build with a riser, the drop.
 - **The keys**: black 1–8 are pads (record them with **REC**), white 1–8 mute KICK SNARE CLAP HATS PERC LAYER BREAK A/B, and 11 one-key tricks: STUTTER ROLL DRILL REVERSE TAPE FILTER DUB FILL CRUSH WARP DROP (tap = latch, hold = momentary).
-- Four knob pages (**SCL** GROOVE · **ENV** KIT · **LFO** BREAK · **GLO** MIX), **FX** tap tempo, **EDIT** English / Español, **HOME** the controls and credits.
+- **REC** records the pads *and the tricks* (they play back with the pattern) · **hold SAVE**: MEMORY A–D keeps everything (sounds, pattern, knobs, recorded tricks).
+- **With a computer**: USB audio into your DAW, follows the DAW's clock (USB), MIDI OUT of the pattern (KIT A ch 10 …), and your own breaks into USR1–3 with the [editor](https://drophlex.github.io/PULSAR/firmware/editor.html).
+- Four knob pages (**SCL** GROOVE · **ENV** KIT · **LFO** BREAK · **GLO** MIX), **FX** tap tempo, **EDIT** English / Español, **HOME** the controls, the keys and SETUP.
+
+▶ [60-second demo](https://drophlex.github.io/PULSAR/firmware/pulsar-fm1-demo.mp4) (the firmware's own code, rendered) · [cheat sheet](https://drophlex.github.io/PULSAR/firmware/cheatsheet.html) · firmware repository: [drophlex/PULSAR-FM1](https://github.com/drophlex/PULSAR-FM1)
 
 Built on [Felucca 1.8.2](https://github.com/hugelton/Felucca)'s drivers (GPL-3.0, Hügelton Instruments); source and host tests in [`firmware/`](firmware/). The firmware is new: please report anything odd on GitHub.
 
@@ -129,7 +133,7 @@ PULSAR es una caja de ritmos para big beat, braindance, drill'n'bass, jungle y t
 - **Aprender MIDI** con clic derecho.
 - **Deshacer y rehacer**, y **salida MIDI** del secuenciador.
 
-**M-VAVE FM-1 (firmware nativo · beta):** abre **[el instalador](https://drophlex.github.io/PULSAR/firmware/)** en Chrome o Edge con el FM-1 por USB → **Install** (primero respalda tu música y puede regresarte al firmware oficial). Los patrones de la web golpe por golpe (13 estilos, 6 familias, 18 escenas de la comunidad), dos kits y dos breaks reales, escenas A–D en el compás, **AUTO** arma un tema completo, teclas negras = pads, blancas = silencios, y 11 trucos a una tecla. **EDIT** cambia a español.
+**M-VAVE FM-1 (firmware nativo · beta):** abre **[el instalador](https://drophlex.github.io/PULSAR/firmware/)** en Chrome o Edge con el FM-1 por USB → **Install** (primero respalda tu música y puede regresarte al firmware oficial). Los patrones de la web golpe por golpe (13 estilos, 6 familias, 18 escenas de la comunidad), dos kits y dos breaks reales, escenas A–D en el compás, **AUTO** arma un tema completo, teclas negras = pads, blancas = silencios, y 11 trucos a una tecla que **REC** graba. **Mantén SAVE**: MEMORIA A–D. Audio USB a tu DAW, reloj USB, MIDI OUT y tus propios breaks con el [editor](https://drophlex.github.io/PULSAR/firmware/editor.html). **EDIT** cambia a español. [Demo](https://drophlex.github.io/PULSAR/firmware/pulsar-fm1-demo.mp4) · [hoja de controles](https://drophlex.github.io/PULSAR/firmware/cheatsheet.html)
 
 📘 **Manuales en español:** [plug-in](manual/PULSAR-VST-Manual-ES.pdf) · [web](manual/PULSAR-Web-Manual-ES.pdf) · [FM-1](manual/PULSAR-FM1-Manual-ES.pdf) · [completo](manual/PULSAR-Manual-ES.pdf)
 

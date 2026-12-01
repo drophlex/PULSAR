@@ -7,8 +7,8 @@ on:
 permissions:
   contents: write
 env:
-  VERSION: 1.8.2-pz1
-  IDENTITY: FM-1_962
+  VERSION: 1.8.2-pz2
+  IDENTITY: FM-1_962002
 jobs:
   firmware:
     runs-on: ubuntu-latest

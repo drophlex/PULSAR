@@ -118,7 +118,7 @@ static int controls(void)
     ptap(B_SCL); pturn(EN_K2, -10); bad += check("SCL: the GROOVE page; K2 DENSITY", pz.page == PZ_GROOVE && pz.dens == 30u);
     pturn(EN_K1, 5); bad += check("  .. K1 SWING is Felucca's", song.g[G_SWING] == pz.swing);
     ptap(B_PLAY); bad += check("PLAY: the transport", transport_req == 1u); transport_req = 0;
-    ptap(B_HOME); bad += check("HOME: the controls", pz.info == 1u); ptap(B_HOME); ptap(B_HOME); bad += check("  .. the keys, then back", pz.info == 0u);
+    ptap(B_HOME); bad += check("HOME: the controls", pz.info == 1u); ptap(B_HOME); ptap(B_HOME); ptap(B_HOME); bad += check("  .. the keys, SETUP, then back", pz.info == 0u);
     ptap(B_EDIT); bad += check("EDIT: Español", lang_es == 1u); ptap(B_EDIT);
     was = song.g[G_BPM]; ptap(B_FX); fm1_ms += 500u; ptap(B_FX); fm1_ms += 500u; ptap(B_FX);
     bad += check("FX: TAP TEMPO (taps half a second apart: 120)", song.g[G_BPM] >= 115 && song.g[G_BPM] <= 125);
@@ -279,6 +279,61 @@ static int sound(const char *dir)
     }
     return check("every style plays through the firmware's mix: it sounds (peak > 4000), it never clips", (int)ok);
 }
+/* MEMORY (hold SAVE), SETUP (HOME 3), the tricks' motion (REC), the breaks one can pick */
+static void phold(uint32_t label, uint32_t ms)
+{
+    const uint32_t id = panel.btn[label];
+    fm1_in.buttons |= 1u << id; host_pressed |= 1u << id; pframe();
+    fm1_ms += ms; pframe();
+    fm1_in.buttons &= ~(1u << id); pframe();
+}
+static int more(void)
+{
+    int bad = 0;
+    uint32_t i, ok;
+    pz.booted = 0; pz_poll();                                     /* (a fresh power-on: the defaults) */
+    song.playing = 0; pz.info = 0; pz.mem = 0;
+    pz_entry_load(3); pz.gen = 2; pz_pattern(2, 1); pz.dens = 37; pz.kit = 4; pz_sounds(); pz_keep(); pframe();
+    phold(B_SAVE, 800); bad += check("SAVE held: MEMORY", pz.mem == 1u);
+    pturn(EN_K1, 1); bad += check("  .. K1: slot B", pz.slot == 1u);
+    ptap(B_OCTUP); bad += check("  .. OCT+ (stopped): saved in slot B", project_used(1) && pz.hot_what == 50u);
+    ptap(B_SAVE); bad += check("  .. SAVE tapped: back", pz.mem == 0u);
+    pz_entry_load(9); pframe();
+    phold(B_SAVE, 800); ptap(B_OCTDN);
+    bad += check("  .. OCT-: slot B loaded back (style, pattern, kit, density)", pz.mem == 0u && pz.sty == 3u && pz.pat == 2u && pz.kit == 4u && pz.dens == 37u && trk[0].p[P_E0] == DK_55);
+    song.playing = 1; phold(B_SAVE, 800); ptap(B_OCTUP);
+    bad += check("  .. playing: no save (STOP TO SAVE)", pz.hot_what == 52u); ptap(B_SAVE); song.playing = 0;
+    ptap(B_SAVE); bad += check("SAVE tapped: still UNDO", pz.mem == 0u && pz.hot_what == 18u);
+    /* SETUP */
+    while (pz.info != 3u) ptap(B_HOME);
+    pturn(EN_K2, 1); bad += check("HOME 3: SETUP; K2 MIDI OUT on (the sequencer's notes out)", pz.midi_out == 1u && seq_midi_out == 1u);
+    pturn(EN_K1, 1); bad += check("  .. K1 CLOCK: USB (follows the DAW)", song.g[G_CLOCK] == 1);
+    pturn(EN_K1, 1); pturn(EN_K1, 1); bad += check("  .. round to INT", song.g[G_CLOCK] == 0);
+    pturn(EN_K2, 1); bad += check("  .. MIDI OUT off again", pz.midi_out == 0u && seq_midi_out == 0u);
+    ptap(B_HOME); bad += check("  .. HOME: back to the pattern", pz.info == 0u);
+    /* the motion */
+    memset(pz.motion, 0, sizeof pz.motion);
+    ptap(B_REC); song.playing = 1; trk[0].seq_idx = 5; pz.last_idx = 5;
+    pkey(0, 8, 0);                                                    /* STUTTER latched */
+    pframe();
+    bad += check("REC + a trick: written into the motion on its step", (pz.motion[5] >> TR_STUT) & 1u);
+    pkey(0, 8, 0); ptap(B_REC);
+    trk[0].seq_idx = 5; pframe(); ok = (an_live_fx & PF_BIT(PF_R8)) != 0u;
+    trk[0].seq_idx = 6; pframe(); ok &= !(an_live_fx & PF_BIT(PF_R8));
+    bad += check("  .. played back with the pattern, on its step only", (int)ok);
+    {
+        uint16_t was[16];
+        memcpy(was, pz.motion, sizeof was); pz_keep(); memset(pz.motion, 0, sizeof pz.motion); pz_motion_recover();
+        bad += check("  .. kept for the power-on", !memcmp(was, pz.motion, sizeof was));
+    }
+    phold(B_REC, 800); bad += check("REC held: the motion cleared", !pz.motion[5] && pz.rec == 0u);
+    song.playing = 0;
+    /* breaks */
+    pz.page = PZ_BREAKP; pz.brk = 0;
+    for (i = 0, ok = 1; i < 8u; i++) { pturn(EN_K4, 1); ok &= pz.brk < PZ_NBUILTIN; }
+    bad += check("BREAK: the three built in; USR1..3 only when the editor sent one", (int)ok);
+    return bad;
+}
 int main(int argc, char **argv)
 {
     int bad = 0;
@@ -290,6 +345,7 @@ int main(int argc, char **argv)
     bad += controls();
     bad += playback();
     bad += recovery();
+    bad += more();
     bad += screens();
     bad += sound(argc > 1 ? argv[1] : ".");
     printf("%s\n", bad ? "PULSAR TEST FAILED" : "pulsar test passed");

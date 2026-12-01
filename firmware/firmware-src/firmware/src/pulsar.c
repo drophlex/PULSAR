@@ -30,7 +30,8 @@
 #define PZ_KEEP P_FM1_ATK                     /* 20 values 0..127: DRUM does not read the FM operators' */
 #define PZ_NLANE 18u                          /* 0..7 KIT A, 8..15 KIT B, 16 / 17 BREAK A / B */
 #define PZ_NKIT 10u
-#define PZ_NBRK 3u
+#define PZ_NBRK 6u                            /* FUNKY RIOT BIG (built in), USR1..3 (your own, sent with the editor) */
+#define PZ_NBUILTIN 3u
 #define PZ_NENTRY (PZ_NSTY + PZ_NSCENE)       /* PRESETS: the styles, then the scenes */
 enum { PZ_GROOVE, PZ_KITP, PZ_BREAKP, PZ_MIX };
 enum { TR_STUT, TR_ROLL, TR_DRILL, TR_REV, TR_TAPE, TR_FILTER, TR_DUB, TR_FILL, TR_CRUSH, TR_WARP, TR_DROP, PZ_NTRICK };
@@ -41,9 +42,9 @@ static const char *const PZ_SCENE_L[4] = {"GROOVE", "VARIATION", "BREAKDOWN", "P
 static const char *const PZ_PAGE[4] = {"GROOVE", "KIT", "BREAK", "MIX"};
 static const char *const PZ_KNOB[4][4] = {{"SWING", "DENSITY", "ROLLS", "CHAOS"}, {"TUNE", "DECAY", "SNAP", "DRIVE"},
                                           {"PITCH", "DECAY", "TONE", "BREAK"}, {"DRUMS", "BREAKS", "SPACE", "PUMP"}};
-static const char *const PZ_BRK_NAME[PZ_NBRK] = {"FUNKY", "RIOT", "BIG"};
-static const uint8_t PZ_BRK_SRC[PZ_NBRK] = {0, 5, 6};          /* eng_slice.c SRC: BREAK (FUNKY), RIOT, BIG */
-static const uint8_t PZ_BRK_BPM[PZ_NBRK] = {101, 136, 120};
+static const char *const PZ_BRK_NAME[PZ_NBRK] = {"FUNKY", "RIOT", "BIG", "USR1", "USR2", "USR3"};
+static const uint8_t PZ_BRK_SRC[PZ_NBRK] = {0, 5, 6, 1, 2, 3};    /* eng_slice.c SRC: BREAK (FUNKY), RIOT, BIG, USR1..3 */
+static const uint8_t PZ_BRK_BPM[PZ_NBRK] = {101, 136, 120, 0, 0, 0}; /* (0: not known: PITCH only, no AUTO) */
 static const char *const PZ_LEVEL_NAME[3] = {"SIMPLE", "COMPLEX", "EXTREME"};
 /* the kits: KIT A's kit and kick, KIT B's kit, A's TUNE DECAY SNAP DRIVE (64 = as designed), the breaks */
 typedef struct { const char *name; uint8_t ka, kick, kb, tune, dec, snap, drv, ba, bb; } pz_kit_t;
@@ -106,6 +107,9 @@ static struct {
     uint8_t qnext;                            /* pz_next holds the next bar's pattern */
     uint8_t flash[16];                        /* the pads' and lanes' flashes on the screen */
     uint8_t star_ph;
+    uint8_t mem, slot, midi_out, lp_pend;                      /* MEMORY open, its slot; MIDI OUT; long presses pending */
+    uint32_t lp_ms[2];
+    uint16_t motion[16];                                       /* the tricks REC wrote, per step (played with the pattern) */
 } pz = {0};
 
 static uint32_t pz_rand(void) { pz.rnd = pz.rnd * 1664525u + 1013904223u; return pz.rnd >> 8; }
@@ -347,14 +351,22 @@ static void pz_render(void)
 static const uint8_t *pz_sty_kit(void) { return PZ_STY_KIT[pz.sty % PZ_NSTY]; }
 static uint32_t pz_brk_a(void) { return pz.kit ? PZ_KITS[pz.kit].ba : pz_sty_kit()[7]; }
 static uint32_t pz_brk_b(void) { return pz.kit ? PZ_KITS[pz.kit].bb : pz_sty_kit()[8]; }
-static uint32_t pz_src_idx(int32_t src) { return src == 5 ? 1u : src == 6 ? 2u : 0u; }   /* SLICE's SRC -> PZ_BRK_* */
+static uint32_t pz_src_idx(int32_t src)                         /* SLICE's SRC -> PZ_BRK_* */
+{
+    uint32_t i;
+    for (i = 0; i < PZ_NBRK; i++) if (PZ_BRK_SRC[i] == (uint32_t)src) return i;
+    return 0;
+}
+static int pz_brk_ok(uint32_t i) { return i < PZ_NBUILTIN || slc_get(PZ_BRK_SRC[i % PZ_NBRK]) != 0; }   /* a USR slot: if it holds one */
 /* the semitones that bring a break's own tempo to the song's (12 log2 ratio, rounded), with the PITCH knob (64 = AUTO) */
 static int32_t pz_auto_pitch(uint32_t brk)
 {
     static const uint16_t R[25] = {1000, 1059, 1122, 1189, 1260, 1335, 1414, 1498, 1587, 1682, 1782, 1888, 2000,
                                    2119, 2245, 2378, 2520, 2670, 2828, 2997, 3175, 3364, 3564, 3776, 4000};
-    uint32_t r = (uint32_t)song.g[G_BPM] * 1000u / PZ_BRK_BPM[brk % PZ_NBRK], k;
+    uint32_t r, k;
     int32_t sgn = 1, st = 0;
+    if (!PZ_BRK_BPM[brk % PZ_NBRK]) return clamp((int32_t)pz.pitch - 64, -24, 24);
+    r = (uint32_t)song.g[G_BPM] * 1000u / PZ_BRK_BPM[brk % PZ_NBRK];
     if (r < 1000u) { r = 1000000u / (r ? r : 1u); sgn = -1; }
     for (k = 0; k < 24u && r > (R[k] + R[k + 1u]) / 2u; k++)
         st = (int32_t)k + 1;
@@ -438,7 +450,7 @@ static void pz_sounds(void)                                      /* the four par
 static void pz_breaks_src(void)                                  /* BREAK page K4: the break of BREAK A (B another one) */
 {
     trk[2].p[P_E0] = PZ_BRK_SRC[pz.brk % PZ_NBRK];
-    trk[3].p[P_E0] = PZ_BRK_SRC[(pz.brk + 1u + (pz.kit & 1u)) % PZ_NBRK];
+    trk[3].p[P_E0] = PZ_BRK_SRC[(pz.brk % PZ_NBUILTIN + 1u + (pz.kit & 1u)) % PZ_NBUILTIN];
     pz_mix();
 }
 
@@ -449,7 +461,31 @@ static void pz_keep(void)
     k[0] = PZ_MARK; k[1] = pz.entry; k[2] = pz.pat; k[3] = pz.kit; k[4] = pz.scene; k[5] = pz.dens; k[6] = pz.rolls;
     k[7] = pz.chaos; k[8] = pz.pitch; k[9] = pz.brk; k[10] = pz.space; k[11] = pz.pump; k[12] = (int16_t)(pz.mine | pz.autom << 1);
     k[13] = (int16_t)(pz.gen & 127u); k[14] = (int16_t)((pz.gen >> 7) & 127u); k[15] = (int16_t)(pz.mutes & 127u);
-    k[16] = (int16_t)((pz.mutes >> 7) & 1u); k[17] = pz.drums; k[18] = pz.breaks; k[19] = 0;
+    k[16] = (int16_t)((pz.mutes >> 7) & 1u); k[17] = pz.drums; k[18] = pz.breaks; k[19] = (int16_t)(pz.midi_out & 1u);
+    {   /* the tricks' motion: 16 steps x 11 bits in 7-bit values, KIT B's 20 and BREAK A's first 6; its mark after them */
+        int16_t *m1 = &trk[1].p[PZ_KEEP], *m2 = &trk[2].p[PZ_KEEP];
+        uint32_t bit = 0, i;
+        for (i = 0; i < 26u; i++) {
+            uint32_t v = 0, b;
+            for (b = 0; b < 7u; b++, bit++)
+                if (bit < 176u && ((pz.motion[bit / 11u] >> (bit % 11u)) & 1u)) v |= 1u << b;
+            if (i < 20u) m1[i] = (int16_t)v; else m2[i - 20u] = (int16_t)v;
+        }
+        m2[6] = PZ_MARK;
+    }
+}
+static void pz_motion_recover(void)
+{
+    const int16_t *m1 = &trk[1].p[PZ_KEEP], *m2 = &trk[2].p[PZ_KEEP];
+    uint32_t bit = 0, i;
+    memset(pz.motion, 0, sizeof pz.motion);
+    if (m2[6] != PZ_MARK) return;
+    for (i = 0; i < 26u; i++) {
+        const uint32_t v = (uint32_t)(i < 20u ? m1[i] : m2[i - 20u]) & 127u;
+        uint32_t b;
+        for (b = 0; b < 7u; b++, bit++)
+            if (bit < 176u && ((v >> b) & 1u)) pz.motion[bit / 11u] |= (uint16_t)(1u << (bit % 11u));
+    }
 }
 static void pz_base_from_steps(void)                             /* MY PATTERN after a power-on: the bar as it was kept */
 {
@@ -481,7 +517,9 @@ static int pz_recover(void)
     pz.pitch = (uint8_t)clamp(k[8], 52, 76); pz.brk = (uint8_t)(k[9] % (int16_t)PZ_NBRK); pz.space = (uint8_t)clamp(k[10], 0, 127);
     pz.pump = (uint8_t)clamp(k[11], 0, 127); pz.mine = (uint8_t)(k[12] & 1); pz.autom = (uint8_t)((k[12] >> 1) & 1);
     pz.gen = (uint16_t)((k[13] & 127) | (k[14] & 127) << 7); pz.mutes = (uint16_t)((k[15] & 127) | (k[16] & 1) << 7);
-    pz.drums = (uint8_t)clamp(k[17], 0, 127); pz.breaks = (uint8_t)clamp(k[18], 0, 127);
+    pz.drums = (uint8_t)clamp(k[17], 0, 127); pz.breaks = (uint8_t)clamp(k[18], 0, 127); pz.midi_out = (uint8_t)(k[19] & 1);
+    if (!pz_brk_ok(pz.brk)) pz.brk = 0;
+    pz_motion_recover();
     pz.swing = (uint8_t)song.g[G_SWING];
     if (pz.mine) pz_base_from_steps();
     else {
@@ -510,6 +548,7 @@ static void pz_pattern(uint32_t pat, int tempo)                  /* pattern pat 
 static void pz_entry_load(uint32_t e)                            /* PRESETS: a style (its first pattern), or a scene */
 {
     e %= PZ_NENTRY;
+    memset(pz.motion, 0, sizeof pz.motion);
     pz.entry = (uint8_t)e;
     pz.gen = 0;
     pz.dens = 50; pz.rolls = 0; pz.chaos = 0;
@@ -548,7 +587,7 @@ static void an_home_vision(void) {}
 static const uint8_t PZ_TRICK_PF[PZ_NTRICK] = {PF_R8, PF_R16, PF_R32, PF_REV, PF_TAPE, PF_LPF, PF_ETHR, PF_N, PF_N, PF_FLG, PF_N};
 static void pz_apply_live(void)                                  /* every frame: the effects, CRUSH, the mutes, FILL */
 {
-    const uint32_t on = pz.latched | pz.held_tr;
+    const uint32_t on = pz.latched | pz.held_tr | (song.playing ? pz.motion[trk[0].seq_idx % 16u] : 0u);
     uint32_t fx = 0, t, m = pz.mutes, dm0 = 0, dm1 = 0;
     for (t = 0; t < PZ_NTRICK; t++)
         if ((on >> t) & 1u && PZ_TRICK_PF[t] < PF_N) fx |= PF_BIT(PZ_TRICK_PF[t]);
@@ -565,6 +604,7 @@ static void pz_apply_live(void)                                  /* every frame:
     if (m & 64u) fx |= PF_BIT(PF_M1 + 2u);
     if (m & 128u) fx |= PF_BIT(PF_M1 + 3u);
     an_live_fx = fx;
+    seq_midi_out = pz.midi_out;
     perf_k[1] = (int8_t)((on >> TR_CRUSH) & 1u ? 72 : 0);
     seq_fill = (uint8_t)((on >> TR_FILL) & 1u);
 }
@@ -652,7 +692,15 @@ static void pz_knob(uint32_t k, int32_t s)                       /* K1..K4 on th
     case 8: pz.pitch = (uint8_t)clamp((int32_t)pz.pitch + s, 52, 76); pz_mix(); break;
     case 9: trk[2].p[P_E6] = trk[3].p[P_E6] = (int16_t)clamp(trk[2].p[P_E6] + s * 2, 8, 127); break;
     case 10: trk[2].p[P_E7] = trk[3].p[P_E7] = (int16_t)clamp(trk[2].p[P_E7] + s * 2, 8, 127); break;
-    case 11: pz.brk = (uint8_t)((pz.brk + (s > 0 ? 1u : PZ_NBRK - 1u)) % PZ_NBRK); pz_breaks_src(); break;
+    case 11: {                                                    /* the next break that is there */
+        uint32_t i;
+        for (i = 0; i < PZ_NBRK; i++) {
+            pz.brk = (uint8_t)((pz.brk + (s > 0 ? 1u : PZ_NBRK - 1u)) % PZ_NBRK);
+            if (pz_brk_ok(pz.brk)) break;
+        }
+        pz_breaks_src();
+        break;
+    }
     case 12: pz.drums = (uint8_t)clamp((int32_t)pz.drums + s * 2, 0, 127); pz_mix(); break;
     case 13: pz.breaks = (uint8_t)clamp((int32_t)pz.breaks + s * 2, 0, 127); pz_mix(); break;
     case 14: pz.space = (uint8_t)clamp((int32_t)pz.space + s * 2, 0, 127); pz_mix(); break;
@@ -660,6 +708,59 @@ static void pz_knob(uint32_t k, int32_t s)                       /* K1..K4 on th
     }
     pz_keep();
     pz_hot(100u + k + pz.page * 4u);
+}
+/* MEMORY (hold SAVE): Felucca's four project slots A..D keep the whole of PULSAR (the parts' sounds, the pattern, the
+ * knobs, the tricks' motion: pz_keep); saved and loaded while stopped (a flash write stalls the audio) */
+static void pz_slot_name(char *b, uint32_t n)
+{
+    char t[16];
+    uint32_t i;
+    str_cpy(t, pz.entry < PZ_NSTY ? PZ_STY_NAME[pz.sty] : PZ_SCENE_NAME[pz.entry - PZ_NSTY], 9);
+    for (i = 0; t[i]; i++) if (t[i] == ' ') { t[i] = 0; break; }
+    str_cpy(b, t, n);
+    if (str_len(b) + 3u < n) { str_cpy(b + str_len(b), " ", 2); fmt_int(b + str_len(b), pz.pat + 1u); }
+}
+static void pz_mem_save(void)
+{
+    char nm[16];
+    if (song.playing) { pz_hot(52); return; }
+    pz_keep();
+    pz_slot_name(nm, sizeof nm);
+    if (!project_save_as(pz.slot & 3u, nm)) pz_hot(50); else pz_hot(52);
+}
+static void pz_mem_load(void)
+{
+    if (song.playing) { pz_hot(55); return; }
+    if (!project_used(pz.slot & 3u)) { pz_hot(53); return; }
+    project_load(pz.slot & 3u);
+    if (!pz_recover()) { pz_hot(53); return; }
+    pz.mem = 0;
+    pz_hot(51);
+}
+static const uint8_t PZ_CLOCKS = 3u;
+static void pz_setup_knob(uint32_t k, int32_t s)                 /* HOME 3: SETUP (CLOCK, MIDI OUT, MIDI IN) */
+{
+    if (k == 0u) song.g[G_CLOCK] = (int16_t)((song.g[G_CLOCK] + (s > 0 ? 1 : PZ_CLOCKS - 1)) % PZ_CLOCKS);
+    else if (k == 1u) pz.midi_out ^= 1u;
+    else if (k == 2u) song.g[G_MIDI] = (int16_t)(song.g[G_MIDI] ? 0 : 1);
+    pz_keep();
+    settings_later();
+    pz.sig = ~0u;
+}
+static void pz_long_press(uint32_t which, int is_long)           /* SAVE (0) and REC (1): a tap or a hold */
+{
+    if (which == 0u) {
+        if (is_long) { pz.mem ^= 1u; pz.info = 0; }
+        else if (pz.mem) pz.mem = 0;
+        else {                                                    /* UNDO (again: REDO) */
+            if (pz.has_undo) { pz_pat_ram_t t = pz_base; pz_base = pz_undo; pz_undo = t; pz.mine = 1; pz_rebuild(); pz_keep(); }
+            pz_hot(18);
+        }
+    } else {
+        if (is_long) { memset(pz.motion, 0, sizeof pz.motion); pz_keep(); pz_hot(54); }
+        else { pz.rec = pz.rec ? 0u : 1u; pz_hot(17); }
+    }
+    pz.sig = ~0u;
 }
 static void pz_input(void)
 {
@@ -670,7 +771,9 @@ static void pz_input(void)
     fm6_poll();
     settings_later_poll();
     if (!pz.booted) return;
-    if ((s = panel_enc(EN_PRESET)) != 0) {                        /* STYLE / SCENE */
+    if (pz.mem) {                                                  /* MEMORY: PRESETS or K1 the slot, OCT+ save, OCT- load */
+        if ((s = panel_enc(EN_PRESET)) != 0 || (s = panel_enc(EN_K1)) != 0) { pz.slot = (uint8_t)((pz.slot + (s > 0 ? 1u : 3u)) & 3u); pz.sig = ~0u; }
+    } else if ((s = panel_enc(EN_PRESET)) != 0) {                 /* STYLE / SCENE */
         pz_entry_load((pz.entry + (s > 0 ? 1u : PZ_NENTRY - 1u)) % PZ_NENTRY);
         pz_hot(10);
     }
@@ -685,7 +788,10 @@ static void pz_input(void)
         pz_hot(12);
     }
     for (k = 0; k < 4u; k++)
-        if ((s = panel_enc(EN_K1 + k)) != 0) pz_knob(k, s);
+        if ((s = panel_enc(EN_K1 + k)) != 0) {
+            if (pz.info == 3u) pz_setup_knob(k, s);
+            else if (!pz.mem) pz_knob(k, s);
+        }
     keys = fm1_in.notes | fm1_input_note_edges();
     ch = keys ^ pz.keys;
     for (k = 0; k < 27u && ch; k++)
@@ -700,11 +806,13 @@ static void pz_input(void)
         b = panel_btn_of(id);
         switch (b) {
         case B_PLAY: transport_req = song.playing || chain_busy() || seq_counting() ? 2u : 1u; break;
-        case B_OCTUP:                                             /* GENERATE */
+        case B_OCTUP:                                             /* GENERATE (MEMORY: save) */
+            if (pz.mem) { pz_mem_save(); break; }
             pz.gen++;
             pz_pattern(pz.gen % PZ_NPAT, pz.gen < PZ_NPAT);
             pz_hot(13); break;
-        case B_OCTDN:                                             /* VARY */
+        case B_OCTDN:                                             /* VARY (MEMORY: load) */
+            if (pz.mem) { pz_mem_load(); break; }
             pz_undo_take();
             pz_vary(&pz_base, fm1_ms ^ pz_rand(), 45u);
             pz.mine = 1; pz_rebuild(); pz_keep(); pz_hot(14); break;
@@ -715,21 +823,25 @@ static void pz_input(void)
         case B_ENV: pz.page = PZ_KITP; pz_hot(20); break;
         case B_LFO: pz.page = PZ_BREAKP; pz_hot(20); break;
         case B_GLO: pz.page = PZ_MIX; pz_hot(20); break;
-        case B_REC: pz.rec = pz.rec ? 0u : 1u; pz_hot(17); break;
+        case B_REC: pz.lp_pend |= 2u; pz.lp_ms[1] = fm1_ms | 1u; break;   /* a tap: REC; held: the motion cleared */
         case B_FX: pz_tap(); break;
-        case B_SAVE:                                              /* UNDO (again: REDO) */
-            if (pz.has_undo) { pz_pat_ram_t t = pz_base; pz_base = pz_undo; pz_undo = t; pz.mine = 1; pz_rebuild(); pz_keep(); }
-            pz_hot(18); break;
+        case B_SAVE: pz.lp_pend |= 1u; pz.lp_ms[0] = fm1_ms | 1u; break;  /* a tap: UNDO; held: MEMORY */
         case B_EDIT:
             lang_es ^= 1u;
             ui_idle = (uint8_t)(lang_es ? ui_idle | 0x80u : ui_idle & 0x7Fu);
             settings_later();
             break;
-        case B_HOME: pz.info = (uint8_t)((pz.info + 1u) % 3u); break;
+        case B_HOME: pz.mem = 0; pz.info = (uint8_t)((pz.info + 1u) % 4u); break;   /* the controls, the keys, SETUP */
         default: break;
         }
         pz.sig = ~0u;
     }
+    for (k = 0; k < 2u; k++)                                       /* SAVE and REC: tap or hold (0.65 s) */
+        if ((pz.lp_pend >> k) & 1u) {
+            const uint32_t held = (fm1_in.buttons >> panel.btn[k ? B_REC : B_SAVE]) & 1u;
+            if (held && fm1_ms - (pz.lp_ms[k] & ~1u) >= 650u) { pz.lp_pend &= (uint8_t)~(1u << k); pz_long_press(k, 1); }
+            else if (!held) { pz.lp_pend &= (uint8_t)~(1u << k); pz_long_press(k, 0); }
+        }
 }
 
 /* ------------------------------------------------------------------ the main loop --- */
@@ -745,6 +857,10 @@ static void pz_poll(void)
         if (!pz_recover()) { pz.kit = 0; pz.drums = 104; pz.breaks = 92; pz_entry_load(0); }
     }
     pz_render();
+    if (pz.rec && song.playing) {                                  /* REC: the tricks played go into the motion */
+        const uint32_t cur = trk[0].seq_idx % 16u, on = (pz.latched | pz.held_tr) & 0x7FFu;
+        if (on & ~pz.motion[cur]) { pz.motion[cur] |= (uint16_t)on; pz_keep(); if (pz.rec == 1u) pz.rec = 2; pz.sig = ~0u; }
+    }
     pz_apply_live();
     {   /* the flashes: KIT A's lanes as they play */
         static int32_t seen = -1;
@@ -798,6 +914,7 @@ static void pz_grid(int32_t cur)
     uint32_t r, s;
     cv_begin(240, 116, PZ_INK);
     for (s = 0; s < 16u; s += 4u) cv_rect(PZ_GX + (int32_t)s * 12, 1, 47, 2, (int32_t)s / 4 == cur / 4 && cur >= 0 ? col : PZ_LINE);
+    for (s = 0; s < 16u; s++) if (pz.motion[s]) cv_rect(PZ_GX + (int32_t)s * 12 + 3, 0, 5, 4, PZ_COPY);   /* the recorded tricks */
     for (r = 0; r < 11u; r++) {
         const int32_t y = 5 + (int32_t)r * 10;
         const uint32_t muted = pz_row_muted(r);
@@ -887,7 +1004,7 @@ static int32_t pz_val_bar(uint32_t page, uint32_t k)             /* 0..100 for t
     case 4: return trk[0].p[P_E1] * 100 / 127; case 5: return trk[0].p[P_E3] * 100 / 127;
     case 6: return trk[0].p[P_E4] * 100 / 127; case 7: return trk[0].p[P_E7] * 100 / 127;
     case 8: return ((int32_t)pz.pitch - 52) * 100 / 24; case 9: return trk[2].p[P_E6] * 100 / 127;
-    case 10: return trk[2].p[P_E7] * 100 / 127; case 11: return (int32_t)pz.brk * 50;
+    case 10: return trk[2].p[P_E7] * 100 / 127; case 11: return (int32_t)pz.brk * 20;
     case 12: return pz.drums * 100 / 127; case 13: return pz.breaks * 100 / 127;
     case 14: return pz.space * 100 / 127; default: return pz.pump * 100 / 127;
     }
@@ -915,6 +1032,12 @@ static void pz_panel(void)                                       /* band 3, righ
         case 15: label = song.playing ? "NEXT BAR" : "SCENE"; str_cpy(b, PZ_SCENE_L[(pz.qscene != 0xFFu ? pz.qscene : pz.scene) & 3u], sizeof b); break;
         case 16: label = "AUTO"; str_cpy(b, pz.autom ? "ON" : "OFF", 4); break;
         case 17: label = "REC"; str_cpy(b, pz.rec ? "PLAY THE PADS" : "OFF", sizeof b); break;
+        case 50: label = "MEMORY"; str_cpy(b, "SAVED", sizeof b); break;
+        case 51: label = "MEMORY"; str_cpy(b, "LOADED", sizeof b); break;
+        case 52: label = "MEMORY"; str_cpy(b, "STOP TO SAVE", sizeof b); break;
+        case 53: label = "MEMORY"; str_cpy(b, "EMPTY SLOT", sizeof b); break;
+        case 54: label = "MOTION"; str_cpy(b, "CLEARED", sizeof b); break;
+        case 55: label = "MEMORY"; str_cpy(b, "STOP TO LOAD", sizeof b); break;
         default: label = "UNDO"; str_cpy(b, pz.has_undo ? "SWAPPED" : "NOTHING YET", sizeof b); break;
         }
         cv_text_on(4, 4, &AF_S, label, col, PZ_INK);
@@ -980,14 +1103,14 @@ static void pz_head(void)                                        /* band 1: the 
 static void pz_info_screen(void)                                 /* HOME: the controls (two pages), the credits */
 {
     static const char *const P1[8] = {"PRESETS  STYLE / SCENE", "ALGORITHM  KIT", "SELECT  TEMPO", "OCT+ GENERATE  OCT- VARY",
-                                      "ARP SCENE A-D  SEQ AUTO", "SCL ENV LFO GLO  PAGES", "REC  RECORD THE PADS", "FX TAP  SAVE UNDO"};
+                                      "ARP SCENE A-D  SEQ AUTO", "SCL ENV LFO GLO PAGES  FX TAP", "REC PADS+TRICKS  HOLD: CLEAR", "SAVE UNDO  HOLD: MEMORY"};
     static const char *const P2[8] = {"BLACK KEYS 1-8  PADS", "WHITE KEYS 1-8  MUTES", "KICK SNARE CLAP HATS", "PERC LAYER BREAK A B",
                                       "WHITE 9-16  STUTTER ROLL", "DRILL REVERSE TAPE FILTER", "DUB FILL  BLACK 9-11", "CRUSH WARP DROP"};
     const char *const *P = pz.info == 1u ? P1 : P2;
     int32_t i;
     cv_begin(240, 120, PZ_INK);
     cv_text_on(8, 6, &AF_M, "PULSAR", PZ_COPY, PZ_INK);
-    cv_text_on(80, 9, &AF_S, pz.info == 1u ? "CONTROLS 1/2" : "KEYS 2/2", pz_col(), PZ_INK);
+    cv_text_on(80, 9, &AF_S, pz.info == 1u ? "CONTROLS 1/3" : "KEYS 2/3", pz_col(), PZ_INK);
     for (i = 0; i < 6; i++) cv_text_on(8, 30 + i * 14, &AF_S, P[i], PZ_COPY, PZ_INK);
     cv_blit(0, 0);
     cv_begin(240, 120, PZ_INK);
@@ -999,6 +1122,57 @@ static void pz_info_screen(void)                                 /* HOME: the co
     cv_text_on(8, 80, &AF_S, "IG @polaris.sound.lab  YT PolarisSoundLab", PZ_MUTED, PZ_INK);
     cv_text_on(8, 93, &AF_S, "IF YOU LIKE IT, BUY ME A COFFEE", PZ_COPY, PZ_INK);
     cv_text_on(8, 105, &AF_S, "PAYPAL drophlex@gmail.com", PZ_MUTED, PZ_INK);
+    cv_blit(0, 120);
+}
+static void pz_mem_screen(void)                                  /* MEMORY: the four slots */
+{
+    char b[24];
+    uint32_t i;
+    cv_begin(240, 120, PZ_INK);
+    cv_text_on(8, 6, &AF_M, "MEMORY", PZ_COPY, PZ_INK);
+    cv_text_on(96, 9, &AF_S, song.playing ? "STOP TO SAVE" : "SLOTS A-D", pz_col(), PZ_INK);
+    for (i = 0; i < 4u; i++) {
+        const int32_t y = 30 + (int32_t)i * 21, sel = i == (pz.slot & 3u);
+        static const char *const L[4] = {"A", "B", "C", "D"};
+        cv_rrect(8, y, 224, 18, 3, sel ? pz_col() : PZ_CARBON, PZ_INK);
+        cv_text_on(14, y + 2, &AF_S, L[i], sel ? PZ_INK : PZ_COPY, sel ? pz_col() : PZ_CARBON);
+        if (project_used(i)) project_name(i, b); else str_cpy(b, "EMPTY", 8);
+        cv_text_on(34, y + 2, &AF_S, b, sel ? PZ_INK : PZ_MUTED, sel ? pz_col() : PZ_CARBON);
+    }
+    cv_blit(0, 0);
+    cv_begin(240, 120, PZ_INK);
+    cv_text_on(8, 6, &AF_S, "PRESETS / K1  SLOT", PZ_COPY, PZ_INK);
+    cv_text_on(8, 22, &AF_S, "OCT+  SAVE HERE", PZ_COPY, PZ_INK);
+    cv_text_on(8, 38, &AF_S, "OCT-  LOAD IT", PZ_COPY, PZ_INK);
+    cv_text_on(8, 54, &AF_S, "SAVE  BACK", PZ_COPY, PZ_INK);
+    cv_text_on(8, 76, &AF_S, "SOUNDS, PATTERN, KNOBS AND", PZ_MUTED, PZ_INK);
+    cv_text_on(8, 90, &AF_S, "RECORDED TRICKS: ALL OF IT", PZ_MUTED, PZ_INK);
+    cv_blit(0, 120);
+}
+static void pz_setup_screen(void)                                /* HOME 3: SETUP */
+{
+    static const char *const CLK[3] = {"INT", "USB", "TRS"};
+    static const char *const MIN[2] = {"USB", "TRS"};
+    const char *v[4];
+    static const char *const K[4] = {"K1 CLOCK", "K2 MIDI OUT", "K3 MIDI IN", "USB AUDIO"};
+    int32_t i;
+    v[0] = CLK[song.g[G_CLOCK] % 3]; v[1] = pz.midi_out ? "ON" : "OFF"; v[2] = MIN[song.g[G_MIDI] & 1]; v[3] = "ON";
+    cv_begin(240, 120, PZ_INK);
+    cv_text_on(8, 6, &AF_M, "SETUP", PZ_COPY, PZ_INK);
+    cv_text_on(80, 9, &AF_S, "3/3", pz_col(), PZ_INK);
+    for (i = 0; i < 4; i++) {
+        cv_text_on(8, 32 + i * 20, &AF_S, K[i], PZ_MUTED, PZ_INK);
+        cv_text_r(232, 32 + i * 20, &AF_S, v[i], PZ_COPY, PZ_INK);
+    }
+    cv_blit(0, 0);
+    cv_begin(240, 120, PZ_INK);
+    cv_text_on(8, 4, &AF_S, "CLOCK USB: FOLLOWS YOUR DAW", PZ_COPY, PZ_INK);
+    cv_text_on(8, 18, &AF_S, "MIDI OUT: THE PATTERN AS MIDI", PZ_COPY, PZ_INK);
+    cv_text_on(8, 32, &AF_S, "KIT A CH10  KIT B CH11", PZ_MUTED, PZ_INK);
+    cv_text_on(8, 46, &AF_S, "BREAK A CH12  BREAK B CH13", PZ_MUTED, PZ_INK);
+    cv_text_on(8, 64, &AF_S, "USB AUDIO: RECORD IT IN YOUR DAW", PZ_COPY, PZ_INK);
+    cv_text_on(8, 84, &AF_S, "YOUR BREAKS: SEND THEM WITH", PZ_MUTED, PZ_INK);
+    cv_text_on(8, 98, &AF_S, "THE EDITOR TO USR1-3", PZ_MUTED, PZ_INK);
     cv_blit(0, 120);
 }
 static void pz_draw(void)
@@ -1014,8 +1188,14 @@ static void pz_draw(void)
     for (k = 0; k < 9u; k++) sig = sig * 3u + (pz.flash[k] != 0u);
     if (ux.mono || ux.light) { ux.mono = 0; ux.light = 0; ux.gen++; }   /* PULSAR's own colours, whatever Felucca's palette */
     if (!scr_frame()) return;
-    if (pz.info) {
-        if (sig != pz.sig || ui.force) { pz.sig = sig; ui.force = 0; pz_info_screen(); scr_shown(); }
+    sig = sig * 7u + pz.mem * 151u + pz.slot * 157u + pz.midi_out * 163u + (uint32_t)song.g[G_CLOCK] * 167u + (uint32_t)song.g[G_MIDI] * 173u;
+    for (k = 0; k < 16u; k++) sig = sig * 5u + pz.motion[k];
+    if (pz.mem || pz.info) {
+        if (sig != pz.sig || ui.force) {
+            pz.sig = sig; ui.force = 0;
+            if (pz.mem) pz_mem_screen(); else if (pz.info == 3u) pz_setup_screen(); else pz_info_screen();
+            scr_shown();
+        }
         return;
     }
     if (!song.playing) pz.star_ph = (uint8_t)(pz.star_ph + 1u);
@@ -1047,6 +1227,7 @@ static void pz_leds(void)                                        /* PLAY green; 
     led_put(nl, panel.btn[B_SEQ], pz.autom != 0u);
     led_put(nl, panel.btn[B_ARP], pz.qscene != 0xFFu || pz.scene != 0u);
     led_put(nl, panel.btn[B_HOME], pz.info != 0u);
+    led_put(nl, panel.btn[B_SAVE], pz.mem != 0u);
     led_put(nl, panel.btn[B_FX], song.playing && (trk[0].seq_idx & 3u) == 0u);
     for (k = 0; k < NB; k++) led_put(nd, panel.btn[k], 1);
     if (song.playing) { led_clear(nd, panel.btn[B_PLAY]); nl[LED_PLAY_GREEN >> 3] |= (uint8_t)(1u << (LED_PLAY_GREEN & 7u)); }
