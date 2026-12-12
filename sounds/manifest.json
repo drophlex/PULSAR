@@ -1668,5 +1668,428 @@
   "len": 0.17,
   "src": "DFD LIVE PACK, Polaris Sound Lab (original synthesis)",
   "lic": "CC0"
+ },
+ {
+  "id": "fine/kick house",
+  "group": "fine",
+  "name": "kick house",
+  "cat": "kick",
+  "len": 0.5,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/kick disco",
+  "group": "fine",
+  "name": "kick disco",
+  "cat": "kick",
+  "len": 0.55,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/kick tight",
+  "group": "fine",
+  "name": "kick tight",
+  "cat": "kick",
+  "len": 0.3,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/kick deep",
+  "group": "fine",
+  "name": "kick deep",
+  "cat": "kick",
+  "len": 0.9,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/kick soft",
+  "group": "fine",
+  "name": "kick soft",
+  "cat": "kick",
+  "len": 0.45,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/clap house",
+  "group": "fine",
+  "name": "clap house",
+  "cat": "clap",
+  "len": 0.55,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/clap disco",
+  "group": "fine",
+  "name": "clap disco",
+  "cat": "clap",
+  "len": 0.8,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/clap tight",
+  "group": "fine",
+  "name": "clap tight",
+  "cat": "clap",
+  "len": 0.3,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/snare disco",
+  "group": "fine",
+  "name": "snare disco",
+  "cat": "snare",
+  "len": 0.45,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/snare tight",
+  "group": "fine",
+  "name": "snare tight",
+  "cat": "snare",
+  "len": 0.28,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/snare fat",
+  "group": "fine",
+  "name": "snare fat",
+  "cat": "snare",
+  "len": 0.6,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/snare ghost",
+  "group": "fine",
+  "name": "snare ghost",
+  "cat": "snare",
+  "len": 0.2,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/rim",
+  "group": "fine",
+  "name": "rim",
+  "cat": "perc",
+  "len": 0.12,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/snap",
+  "group": "fine",
+  "name": "snap",
+  "cat": "clap",
+  "len": 0.25,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/hat closed",
+  "group": "fine",
+  "name": "hat closed",
+  "cat": "hat",
+  "len": 0.12,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/hat closed soft",
+  "group": "fine",
+  "name": "hat closed soft",
+  "cat": "hat",
+  "len": 0.1,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/hat pedal",
+  "group": "fine",
+  "name": "hat pedal",
+  "cat": "hat",
+  "len": 0.09,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/hat open",
+  "group": "fine",
+  "name": "hat open",
+  "cat": "hat",
+  "len": 0.7,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/hat open long",
+  "group": "fine",
+  "name": "hat open long",
+  "cat": "hat",
+  "len": 1.2,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/ride",
+  "group": "fine",
+  "name": "ride",
+  "cat": "cymbal",
+  "len": 1.6,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/ride bell",
+  "group": "fine",
+  "name": "ride bell",
+  "cat": "cymbal",
+  "len": 1.4,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/crash",
+  "group": "fine",
+  "name": "crash",
+  "cat": "cymbal",
+  "len": 2.4,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/shaker",
+  "group": "fine",
+  "name": "shaker",
+  "cat": "hat",
+  "len": 0.18,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/shaker back",
+  "group": "fine",
+  "name": "shaker back",
+  "cat": "hat",
+  "len": 0.18,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/tambourine",
+  "group": "fine",
+  "name": "tambourine",
+  "cat": "hat",
+  "len": 0.5,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/conga high",
+  "group": "fine",
+  "name": "conga high",
+  "cat": "perc",
+  "len": 0.5,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/conga low",
+  "group": "fine",
+  "name": "conga low",
+  "cat": "perc",
+  "len": 0.6,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/conga slap",
+  "group": "fine",
+  "name": "conga slap",
+  "cat": "perc",
+  "len": 0.3,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/bongo high",
+  "group": "fine",
+  "name": "bongo high",
+  "cat": "perc",
+  "len": 0.3,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/bongo low",
+  "group": "fine",
+  "name": "bongo low",
+  "cat": "perc",
+  "len": 0.35,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/tom disco",
+  "group": "fine",
+  "name": "tom disco",
+  "cat": "perc",
+  "len": 0.8,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/tom low",
+  "group": "fine",
+  "name": "tom low",
+  "cat": "perc",
+  "len": 0.6,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/tom mid",
+  "group": "fine",
+  "name": "tom mid",
+  "cat": "perc",
+  "len": 0.5,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/tom high",
+  "group": "fine",
+  "name": "tom high",
+  "cat": "perc",
+  "len": 0.45,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/cowbell",
+  "group": "fine",
+  "name": "cowbell",
+  "cat": "perc",
+  "len": 0.4,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/clave",
+  "group": "fine",
+  "name": "clave",
+  "cat": "perc",
+  "len": 0.15,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/sweep up",
+  "group": "fine",
+  "name": "sweep up",
+  "cat": "fx",
+  "len": 2.0,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/sweep down",
+  "group": "fine",
+  "name": "sweep down",
+  "cat": "fx",
+  "len": 1.6,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine/impact",
+  "group": "fine",
+  "name": "impact",
+  "cat": "fx",
+  "len": 1.5,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0"
+ },
+ {
+  "id": "fine breaks/brk french 124",
+  "group": "fine breaks",
+  "name": "brk french 124",
+  "cat": "break",
+  "len": 3.871,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 124,
+  "bars": 2,
+  "slices": 32
+ },
+ {
+  "id": "fine breaks/brk disco 118",
+  "group": "fine breaks",
+  "name": "brk disco 118",
+  "cat": "break",
+  "len": 4.068,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 118,
+  "bars": 2,
+  "slices": 32
+ },
+ {
+  "id": "fine breaks/brk funky 104",
+  "group": "fine breaks",
+  "name": "brk funky 104",
+  "cat": "break",
+  "len": 4.615,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 104,
+  "bars": 2,
+  "slices": 32
+ },
+ {
+  "id": "fine breaks/brk shuffle 96",
+  "group": "fine breaks",
+  "name": "brk shuffle 96",
+  "cat": "break",
+  "len": 5.0,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 96,
+  "bars": 2,
+  "slices": 32
+ },
+ {
+  "id": "fine breaks/brk electro 128",
+  "group": "fine breaks",
+  "name": "brk electro 128",
+  "cat": "break",
+  "len": 3.75,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 128,
+  "bars": 2,
+  "slices": 32
+ },
+ {
+  "id": "fine breaks/brk conga 122",
+  "group": "fine breaks",
+  "name": "brk conga 122",
+  "cat": "break",
+  "len": 3.934,
+  "src": "PULSAR FINE synthesis (tools/build_fine_sounds.py)",
+  "lic": "CC0",
+  "bpm": 122,
+  "bars": 2,
+  "slices": 32
  }
 ]

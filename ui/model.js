@@ -1,6 +1,6 @@
 /* model.js — PULSAR data: parameters, pattern bytes, kits, the style generators and MIDI export */
 const NT = 16, NS = 64, NPAT = 16;
-const G = { BPM: 0, SWING: 1, MASTER: 2, REVSIZE: 3, REVTONE: 4, DLYTIME: 5, DLYFB: 6, DLYTONE: 7, COMP: 8, DRIVE: 9, DUCKSRC: 10, DUCKTIME: 11, STUTLEN: 12, HUMAN: 13, WIDTH: 14 };
+const G = { BPM: 0, SWING: 1, MASTER: 2, REVSIZE: 3, REVTONE: 4, DLYTIME: 5, DLYFB: 6, DLYTONE: 7, COMP: 8, DRIVE: 9, DUCKSRC: 10, DUCKTIME: 11, STUTLEN: 12, HUMAN: 13, WIDTH: 14, FREE: 15 };
 const NGLOBAL = 16, NTP = 24;
 const T = { MODE: 0, SYN: 1, SMP: 2, TUNE: 3, DECAY: 4, TONE: 5, SNAP: 6, DRIVE: 7, ERA: 8, STRETCH: 9, START: 10, REV: 11, CUT: 12, RES: 13, FTYPE: 14,
   LEVEL: 15, PAN: 16, SENDR: 17, SENDD: 18, CHOKE: 19, DUCK: 20, SWING: 21, ROLE: 22, ATK: 23 };
@@ -61,8 +61,8 @@ const SND = (n, m, s, role, p = {}) => ({ n, m, s, role, p });
 const KITS = {
   'BIG BEAT': [SND('KICK', 'smp', 'designed/kick big beat', 'KICK'), SND('SNARE', 'smp', 'designed/snare big beat', 'SNARE', { SENDR: .12 }),
     SND('CLAP', 'smp', 'designed/clap stack', 'SNARE', { SENDR: .15 }), SND('HAT', 'smp', 'big kit/hat closed', 'HAT', { CHOKE: 1, LEVEL: .6 }),
-    SND('OPEN', 'smp', 'big kit/hat open', 'CYMBAL', { CHOKE: 1, LEVEL: .55, DECAY: .6 }), SND('BREAK A', 'brk', 'breaks hifi/brk big 120', 'BREAK', { DECAY: .35, DRIVE: .25 }),
-    SND('BREAK B', 'brk', 'breaks hifi/brk heavy 108', 'BREAK', { DECAY: .3, ERA: 4 }), SND('RIM', 'smp', 'big kit/rimshot', 'PERC', { LEVEL: .6 }),
+    SND('OPEN', 'smp', 'big kit/hat open', 'CYMBAL', { CHOKE: 1, LEVEL: .55, DECAY: .6 }), SND('BREAK A', 'brk', 'breaks hifi/brk big 120', 'BREAK', { DECAY: .35, DRIVE: .1 }),
+    SND('BREAK B', 'brk', 'breaks hifi/brk heavy 108', 'BREAK', { DECAY: .3 }), SND('RIM', 'smp', 'big kit/rimshot', 'PERC', { LEVEL: .6 }),
     SND('TOM', 'smp', 'big kit/tom floor', 'PERC', { SENDR: .15 }), SND('CRASH', 'smp', 'big kit/crash', 'CYMBAL', { LEVEL: .5 }),
     SND('SUB', 'smp', 'designed/kick boom', 'KICK', { LEVEL: .55, TUNE: -2 }), SND('ZAP', 'smp', 'designed/zap', 'PERC', { LEVEL: .5, SENDD: .3 }),
     SND('GHOST', 'smp', 'studio kit/snare soft', 'SNARE', { LEVEL: .45 }), SND('TAMB', 'smp', 'snares/tambourine', 'HAT', { LEVEL: .45 }),
@@ -89,7 +89,7 @@ KITS['JUNGLE'] = swap(KITS['DRILL N BASS'], { 5: SND('BREAK A', 'brk', 'breaks/b
 KITS['BREAKBEAT'] = swap(KITS['BIG BEAT'], { 0: SND('KICK', 'smp', 'big kit/kick', 'KICK'), 1: SND('SNARE', 'smp', 'snares/snare 14 maple', 'SNARE', { SENDR: .12 }), 5: SND('BREAK A', 'brk', 'breaks hifi/brk shuffle 96', 'BREAK', { DECAY: .3 }) });
 KITS['ACID TECHNO'] = swap(KITS['BIG BEAT'], { 0: SND('KICK', 'smp', 'designed/kick rave', 'KICK'), 2: SND('CLAP', 'smp', 'designed/clap stack', 'SNARE', { SENDR: .2 }), 3: SND('HAT', 'smp', 'designed/hat metal closed', 'HAT', { CHOKE: 1, LEVEL: .5 }), 4: SND('OPEN', 'smp', 'designed/hat metal open', 'CYMBAL', { CHOKE: 1, LEVEL: .45 }) });
 KITS['ELECTRO'] = swap(KITS['BRAINDANCE'], { 0: SND('KICK', 'smp', 'designed/kick electro', 'KICK'), 1: SND('SNARE', 'smp', 'designed/snare electro', 'SNARE'), 2: SND('CLAP', 'smp', 'designed/clap stack', 'SNARE', { SENDR: .25 }), 12: SND('COWBELL', 'syn', 'COWBELL', 'PERC', { LEVEL: .4 }) });
-KITS['BREAKCORE'] = swap(KITS['DRILL N BASS'], { 0: SND('GABBA', 'smp', 'designed/kick gabber', 'KICK'), 5: SND('BREAK A', 'brk', 'breaks hifi/brk tight 132', 'BREAK', { DRIVE: .45, DECAY: .15, ERA: 1 }) });
+KITS['BREAKCORE'] = swap(KITS['DRILL N BASS'], { 0: SND('GABBA', 'smp', 'designed/kick gabber', 'KICK'), 5: SND('BREAK A', 'brk', 'breaks hifi/brk tight 132', 'BREAK', { DRIVE: .18, DECAY: .15, ERA: 1 }) });
 KITS['RAVE 92'] = swap(KITS['BIG BEAT'], { 0: SND('KICK', 'smp', 'designed/kick rave', 'KICK'), 5: SND('BREAK A', 'brk', 'breaks/brk riot 136', 'BREAK', { DECAY: .35, ERA: 1 }), 6: SND('BREAK B', 'brk', 'breaks/brk funky 101', 'BREAK', { DECAY: .3 }) });
 KITS['TRIP HOP'] = swap(KITS['BREAKBEAT'], { 0: SND('KICK', 'smp', '70s kit/kick', 'KICK'), 1: SND('SNARE', 'smp', '70s kit/snare', 'SNARE', { SENDR: .3 }), 5: SND('BREAK A', 'brk', 'breaks/brk crate 92', 'BREAK', { DECAY: .5, ERA: 1, CUT: .7 }) });
 KITS['HALFTIME'] = KITS['DRILL N BASS'];
@@ -101,8 +101,11 @@ KITS['VINTAGE BOX'] = [SND('KICK', 'smp', 'rhythm box/kick', 'KICK'), SND('SNARE
   SND('COWBELL', 'smp', 'rhythm box/cowbell', 'PERC'), SND('TAMB', 'smp', 'rhythm box/tambourine', 'HAT'), SND('LM KICK', 'smp', '80s studio/kick', 'KICK'), SND('LM CLAP', 'smp', '80s studio/clap', 'SNARE')];
 // PULSAR 3.1: the styles' master drive is scaled down: the sounds already carry their own character, and the drive on the
 // whole mix stacked distortion on top of it (2.5-6 % THD on the kick at the old 30 %)
-const DRIVE_SCALE = 0.3;
+const DRIVE_SCALE = 0.12;   // PULSAR 3.6: 0.3 still left BIG BEAT, the first style, audibly saturated (-19 dB of distortion residue)
 const STYLES = {    // bpm range, swing, the master feel, and which generator writes each role
+  'FRENCH TOUCH': { bpm: [121, 126], swing: .09, drive: 0, comp: .35, human: .06, desc: ['Filter house: a filtered disco loop on a round four-on-the-floor, clap on 2 and 4, offbeat hats, the pump.', 'Filter house: un loop disco filtrado sobre un cuatro por cuatro redondo, palma en 2 y 4, hats a contratiempo, el bombeo.'] },
+  'FILTER DISCO': { bpm: [116, 122], swing: .12, drive: 0, comp: .3, human: .1, desc: ['Disco played by hands: congas, bongos, tambourine, a long open hat and a fat snare.', 'Disco tocado a mano: congas, bongós, pandero, hat abierto largo y caja gorda.'] },
+  'FRENCH ELECTRO': { bpm: [112, 124], swing: .04, drive: 0, comp: .4, human: .04, desc: ['Clean, punchy French electro: a syncopated kick, layered claps, rims and drops.', 'Electro francés limpio y con golpe: bombo sincopado, palmas en capas, aros y caídas.'] },
   'BIG BEAT':     { bpm: [126, 138], swing: .06, drive: .35, comp: .55, human: .15, desc: ['Breakbeats with a heavy kick, distorted and loud.', 'Breaks con bombo pesado, distorsionados y fuertes.'] },
   'BRAINDANCE':   { bpm: [118, 160], swing: .0, drive: .1, comp: .35, human: .05, desc: ['Twisted, playful, odd lengths, drills and glitches.', 'Retorcido, juguetón, largos impares, ráfagas y glitches.'] },
   'DRILL N BASS': { bpm: [165, 185], swing: .0, drive: .2, comp: .45, human: .05, desc: ['Breaks chopped at speed, pitched rolls, deep sub.', 'Breaks picados a toda velocidad, redobles afinados, sub grave.'] },
@@ -117,6 +120,30 @@ const STYLES = {    // bpm range, swing, the master feel, and which generator wr
   'IDM GLITCH':   { bpm: [96, 124], swing: .0, drive: .05, comp: .3, human: .1, desc: ['Micro sounds, probabilities, tiny details.', 'Microsonidos, probabilidades, detalles mínimos.'] },
   'VINTAGE BOX':  { bpm: [96, 118], swing: .1, drive: .05, comp: .3, human: .1, desc: ['An old rhythm box with real breaks.', 'Una caja de ritmos vieja con breaks reales.'] },
 };
+// PULSAR 3.6 · the FINE kits (sounds/fine: clean, high definition, made in tools/build_fine_sounds.py). French touch:
+// a filtered disco break under a round four-on-the-floor kick, the clap on 2 and 4, offbeat open hats and the pump.
+const F_ = (n, s, role, p) => SND(n, 'smp', 'fine/' + s, role, p || {});
+KITS['FRENCH TOUCH'] = [F_('KICK', 'kick house', 'KICK', { LEVEL: .64 }), F_('SNARE', 'snare disco', 'SNARE', { LEVEL: .6, SENDR: .12 }),
+  F_('CLAP', 'clap house', 'SNARE', { LEVEL: .9, SENDR: .16 }), F_('HAT', 'hat closed', 'HAT', { CHOKE: 1, LEVEL: .72, PAN: .12, DUCK: .25 }),
+  F_('OPEN HAT', 'hat open', 'CYMBAL', { CHOKE: 1, LEVEL: .58, PAN: .12, DUCK: .3 }),
+  SND('DISCO LOOP', 'brk', 'fine breaks/brk french 124', 'BREAK', { DECAY: .4, LEVEL: .82, CUT: .62, RES: .32, DUCK: .55 }),
+  SND('LOOP 2', 'brk', 'fine breaks/brk disco 118', 'BREAK', { DECAY: .35, LEVEL: .62, FTYPE: 1, CUT: .55, DUCK: .5, PAN: -.15 }),
+  F_('SHAKER', 'shaker', 'HAT', { LEVEL: .55, PAN: -.32, DUCK: .2 }), F_('CONGA', 'conga high', 'PERC', { LEVEL: .56, PAN: .38, SENDR: .1 }),
+  F_('CRASH', 'crash', 'CYMBAL', { LEVEL: .36, SENDR: .1 }), F_('CONGA LOW', 'conga low', 'PERC', { LEVEL: .56, PAN: -.3, SENDR: .1 }),
+  F_('TAMB', 'tambourine', 'HAT', { LEVEL: .5, PAN: .3, DUCK: .2 }), F_('GHOST', 'snare ghost', 'SNARE', { LEVEL: .45, PAN: -.1 }),
+  F_('RIDE', 'ride', 'CYMBAL', { LEVEL: .36, PAN: .25 }), F_('SWEEP', 'sweep up', 'PERC', { LEVEL: .34, SENDR: .25 }),
+  F_('TOM', 'tom disco', 'PERC', { LEVEL: .46, SENDD: .22 })];
+KITS['FILTER DISCO'] = swap(KITS['FRENCH TOUCH'], { 0: F_('KICK', 'kick disco', 'KICK', { LEVEL: .64 }), 1: F_('SNARE', 'snare fat', 'SNARE', { LEVEL: .62, SENDR: .18 }),
+  2: F_('CLAP', 'clap disco', 'SNARE', { LEVEL: .85, SENDR: .2 }), 4: F_('OPEN HAT', 'hat open long', 'CYMBAL', { CHOKE: 1, LEVEL: .55, PAN: .12, DUCK: .3 }),
+  5: SND('DISCO LOOP', 'brk', 'fine breaks/brk disco 118', 'BREAK', { DECAY: .4, LEVEL: .8, CUT: .58, RES: .28, DUCK: .5 }),
+  6: SND('CONGA LOOP', 'brk', 'fine breaks/brk conga 122', 'BREAK', { DECAY: .35, LEVEL: .6, FTYPE: 1, CUT: .5, PAN: .15, DUCK: .4 }),
+  7: F_('BONGO', 'bongo high', 'PERC', { LEVEL: .52, PAN: -.35, SENDR: .1 }), 13: F_('COWBELL', 'cowbell', 'PERC', { LEVEL: .26, PAN: .3, SENDD: .15 }) });
+KITS['FRENCH ELECTRO'] = swap(KITS['FRENCH TOUCH'], { 0: F_('KICK', 'kick tight', 'KICK', { LEVEL: .7 }), 1: F_('SNARE', 'snare tight', 'SNARE', { LEVEL: .66, SENDR: .1 }),
+  2: F_('CLAP', 'clap tight', 'SNARE', { LEVEL: .9, SENDR: .14 }), 5: SND('LOOP', 'brk', 'fine breaks/brk electro 128', 'BREAK', { DECAY: .3, LEVEL: .78, CUT: .7, RES: .25, DUCK: .45 }),
+  6: SND('FUNK LOOP', 'brk', 'fine breaks/brk funky 104', 'BREAK', { DECAY: .25, LEVEL: .6, FTYPE: 1, CUT: .5, DUCK: .4 }),
+  7: F_('RIM', 'rim', 'PERC', { LEVEL: .55, PAN: -.3, SENDD: .2 }), 8: F_('COWBELL', 'cowbell', 'PERC', { LEVEL: .3, PAN: .35 }),
+  10: F_('SUB', 'kick deep', 'KICK', { LEVEL: .5, DECAY: .45 }), 11: F_('SNAP', 'snap', 'SNARE', { LEVEL: .4, PAN: .3, SENDR: .2 }),
+  13: F_('IMPACT', 'impact', 'PERC', { LEVEL: .5 }) });
 const STYLE_KIT = { 'HALFTIME': 'DRILL N BASS', 'IDM GLITCH': 'BRAINDANCE' };
 
 // ------------------------------------------------------------------ the generators: they write patterns like a drummer of each style would
@@ -129,6 +156,7 @@ const BREAK_ORDERS = {   // ways producers re-arranged break slices (32 slices =
   think: s => [0, 1, 2, 3, 12, 13, 6, 7, 0, 1, 10, 11, 4, 5, 12, 13][s % 16],
 };
 
+const FINE_STYLES = ['FRENCH TOUCH', 'FILTER DISCO', 'FRENCH ELECTRO'];
 function generate(style, seed, complexity, bytes) {
   const r = RNG(seed), c = complexity, S = STYLES[style];
   const b = bytes || patNew(); const put = (t, s, vel, extra = {}) => setStep(b, t, s, Object.assign({ vel }, extra));
@@ -141,7 +169,39 @@ function generate(style, seed, complexity, bytes) {
     for (let s = 0; s < 16; s++) { let sl = ord(s); if (r.chance(c * 0.35)) sl = r.int(slices); const rat = r.chance(ratP) ? r.pick([2, 3, 4, 6]) : 1;
       put(t, s, 92 + r.int(30), { slice: sl % slices, rat, rmode: rat > 1 ? r.pick([0, 1, 3]) : 0, rprob: 100 }); } };
   const pick = (a) => r.pick(a);
+  // PULSAR 3.6: velocity shapes (the groove is in the dynamics: the offbeat 16ths softer, the push on the 'and')
+  const shape = (t, arr, v = {}) => arr.forEach((vel, s) => vel && put(t, s, Math.max(1, Math.min(127, Math.round(vel * (.94 + r() * .12)))), v));
   switch (style) {
+    case 'FRENCH TOUCH': case 'FILTER DISCO': case 'FRENCH ELECTRO': {
+      const disco = style === 'FILTER DISCO', elec = style === 'FRENCH ELECTRO';
+      // kick: four on the floor (house, disco) or a syncopated electro line; a soft ghost kick before the bar at higher COMPLEX
+      if (elec) line(0, pick(['X......X..X.....', 'X.....X...X..X..', 'X..X......X.....', 'X......X.X...X..']));
+      else { line(0, 'X...X...X...X...'); if (c > .55 && r.chance(.6)) put(0, 15, 46); if (c > .75 && r.chance(.4)) put(0, 7, 38); }
+      // clap on 2 and 4, a softer snare under it (layer), and the odd pickup
+      line(2, '....X.......X...'); line(1, '....x.......x...'); if (r.chance(.35 + c * .3)) put(2, pick([15, 11, 14]), 54);
+      // hats: offbeat open hat; closed 16ths with an accent shape, the offbeat left to the open one
+      shape(4, [0, 0, 112, 0, 0, 0, 104, 0, 0, 0, 112, 0, 0, 0, 104, 0]);
+      const hat = disco ? [74, 44, 0, 50, 70, 42, 0, 52, 74, 44, 0, 50, 70, 42, 0, 58] : pick([[84, 0, 0, 0, 84, 0, 0, 0, 84, 0, 0, 0, 84, 0, 0, 0], [70, 40, 0, 46, 66, 38, 0, 50, 70, 40, 0, 46, 66, 38, 0, 54], [0, 58, 0, 62, 0, 58, 0, 66, 0, 58, 0, 62, 0, 58, 0, 70]]);
+      shape(3, hat);
+      // shaker: 16ths, the 'e' and 'a' pushed a touch late (the hand), the swing does the rest
+      if (disco) line(7, pick(['.x..x.x..x..x.x.', '..x.x...x.x..xx.', '.xx...x..xx...x.']), { mic: 5 });          // bongos answer the congas
+      else if (elec) line(7, pick(['...x..x.......x.', '.......x......x.', '...x.....x..x...']));                       // rims in the gaps of the kick
+      else for (let s = 0; s < 16; s++) put(7, s, s % 4 === 0 ? 76 : s % 2 ? 50 + r.int(10) : 62, { mic: s % 2 ? 6 : 0 });
+      // the loop: the disco break, straight or re-cut, under the filter; the second loop answers at higher COMPLEX
+      brk(5, pick(c > .5 ? ['straight', 'stab', 'think'] : ['straight', 'straight', 'stab']), c * .08);
+      if (c > .45) { for (let s = 2; s < 16; s += 4) if (r.chance(.4 + c * .3)) put(6, s, 76 + r.int(30), { slice: (s + 16 * r.int(2)) % 32 }); }
+      // percussion: congas talk to each other (high and low never on the same 16th)
+      const cg = pick(disco ? ['...x..x....x.x..', '..x..x.x..x..x.x', 'x..x..x...x..x..'] : ['...x..x....x....', '......x..x....x.', '...x.......x..x.']);
+      g16(cg).forEach((v, s) => v && put(8, s, v * .8 | 0, { mic: 4 }));
+      if (elec) { for (let s = 0; s < 16; s++) if (getStep(b, 0, s).vel && (s === 0 || s % 4 !== 0)) put(10, s, 96); }
+      else { const lo = pick(['x.......x.......', '..x.......x.....', 'x.....x.........']); g16(lo).forEach((v, s) => v && !getStep(b, 8, s).vel && put(10, s, v * .8 | 0)); }
+      if (elec) { if (r.chance(.5 + c * .3)) line(11, pick(['......x.......x.', '.......x........'])); } else if (disco || r.chance(.4)) line(11, disco ? 'o.x.o.x.o.x.o.x.' : '....x.......x...');
+      ghost(12, .08 + c * .15);
+      if (!elec && (c > .6 || disco)) line(13, disco ? '..x...x...x...x.' : 'x.x.x.x.x.x.x.x.', { prob: disco ? 100 : 80 });
+      line(9, 'x...............', { cond: 6 });                                     // the crash on the first of four bars
+      if (!elec) put(14, 0, 96, { cond: 9 }); else put(13, 0, 110, { cond: 6 });    // the sweep rises through the fourth bar into the one; electro: an impact
+      if (c > .35) { put(15, 13, 84, { cond: 9 }); put(15, 14, 92, { cond: 9, pit: -3 }); put(15, 15, 100, { cond: 9, pit: -7 }); }   // a disco tom fill into the next phrase
+      break; }
     case 'BIG BEAT': case 'BREAKBEAT': case 'RAVE 92': {
       line(0, pick(['X.....X...X.....', 'X.........X..X..', 'X..X......X.....', 'X.....X.X.....X.']));
       line(1, '....X.......X...'); if (style === 'BIG BEAT') line(2, '....X.......X...', { prob: 100 });
@@ -198,7 +258,7 @@ function generate(style, seed, complexity, bytes) {
   }
   // complexity adds life everywhere: probability, ghost notes, micro timing, the odd roll
   if (c > .2) for (let t = 0; t < NT; t++) for (let s = 0; s < 16; s++) { const st = getStep(b, t, s); if (!st.vel) continue;
-    if (t !== 0 && t !== 1 && r.chance(c * .15)) setStep(b, t, s, { prob: 55 + r.int(40) });
+    if (t !== 0 && t !== 1 && !(FINE_STYLES.includes(style) && [2, 4, 5].includes(t)) && r.chance(c * .15)) setStep(b, t, s, { prob: 55 + r.int(40) });
     if ((t === 3 || t === 12) && r.chance(c * .2)) setStep(b, t, s, { mic: r.int(16) - 8 }); }
   return b;
 }
