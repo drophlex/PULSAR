@@ -1,0 +1,407 @@
+[
+ {
+  "file": "sounds/fine/kick house.wav",
+  "made_by": "sine 210->52 Hz, 30 ms hold, 160 ms decay, soft click; the filter house kick",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/kick disco.wav",
+  "made_by": "sine 160->58 Hz, round, a warm click and a small room: a played disco kick",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/kick tight.wav",
+  "made_by": "sine 320->62 Hz, 70 ms: short and punchy (electro, breaks)",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/kick deep.wav",
+  "made_by": "sine 180->44 Hz, long sub tail (deep house, halftime)",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/kick soft.wav",
+  "made_by": "sine 140->55 Hz, almost no click: a felt-beater kick",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/clap house.wav",
+  "made_by": "four noise bursts 9-12 ms apart, band 0.9-3.2 kHz, 90 ms tail, small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/clap disco.wav",
+  "made_by": "five bursts (a few hands), darker band, longer tail and room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/clap tight.wav",
+  "made_by": "three quick bursts, bright, dry",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/snare disco.wav",
+  "made_by": "two pitched modes at 190/308 Hz + wires (noise 1.8-9 kHz, 110 ms), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/snare tight.wav",
+  "made_by": "higher, shorter, brighter wires",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/snare fat.wav",
+  "made_by": "low, long, more room: a big studio snare",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/snare ghost.wav",
+  "made_by": "a brushed ghost note",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/rim.wav",
+  "made_by": "wood (520 Hz) + metal (1.65 kHz) modes, 12 ms, a click",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/snap.wav",
+  "made_by": "finger snap: one burst 1.5-4.5 kHz and a tick",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/hat closed.wav",
+  "made_by": "808-style metal (six squares) 7-16 kHz + air, 22 ms",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/hat closed soft.wav",
+  "made_by": "softer, darker, shorter",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/hat pedal.wav",
+  "made_by": "foot hat: slower attack, 12 ms",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/hat open.wav",
+  "made_by": "open hat, 160 ms decay (choke it with the closed one)",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/hat open long.wav",
+  "made_by": "disco open hat, long and sizzling",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/ride.wav",
+  "made_by": "seven partials 2.4-9 kHz, slightly detuned, + wash; 0.9 s",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/ride bell.wav",
+  "made_by": "four bell partials 740 Hz-2.4 kHz",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/crash.wav",
+  "made_by": "filtered noise + shifted metal voice, 0.7 s, room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/shaker.wav",
+  "made_by": "noise 5-14 kHz with a 12 ms swell: a shaker on the beat",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/shaker back.wav",
+  "made_by": "slower swell, brighter: the shaker's return stroke",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/tambourine.wav",
+  "made_by": "fourteen jingles 5-10 kHz scattered over 12 ms + noise",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/conga high.wav",
+  "made_by": "membrane modes 330/525/706 Hz, a slap",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/conga low.wav",
+  "made_by": "membrane modes 220/350/471 Hz, a slap",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/conga slap.wav",
+  "made_by": "open slap: short tone, strong slap",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/bongo high.wav",
+  "made_by": "bongo, 520 Hz, short",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/bongo low.wav",
+  "made_by": "bongo, 400 Hz",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/tom disco.wav",
+  "made_by": "synth tom: sine 420->120 Hz in 90 ms (the disco pew)",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/tom low.wav",
+  "made_by": "floor tom, 150->95 Hz",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/tom mid.wav",
+  "made_by": "tom, 210->140 Hz",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/tom high.wav",
+  "made_by": "tom, 300->200 Hz",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/cowbell.wav",
+  "made_by": "two squares 540/800 Hz, band-passed, two-stage decay",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/clave.wav",
+  "made_by": "2.5 kHz wood, 20 ms",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/sweep up.wav",
+  "made_by": "noise through a band that climbs 300 Hz -> 12 kHz over 2 s, rising",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/sweep down.wav",
+  "made_by": "the sweep reversed: a downlifter",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine/impact.wav",
+  "made_by": "sub drop + dark noise + room: the downbeat after a build",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk french 124.wav",
+  "made_by": "played here on the FINE kit at 124 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk disco 118.wav",
+  "made_by": "played here on the FINE kit at 118 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk funky 104.wav",
+  "made_by": "played here on the FINE kit at 104 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk shuffle 96.wav",
+  "made_by": "played here on the FINE kit at 96 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk electro 128.wav",
+  "made_by": "played here on the FINE kit at 128 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ },
+ {
+  "file": "sounds/fine breaks/brk conga 122.wav",
+  "made_by": "played here on the FINE kit at 122 BPM, 2 bars, humanized (3.5 ms timing, velocity), small room",
+  "rate": 48000,
+  "bits": 16,
+  "channels": 1,
+  "licence": "CC0",
+  "third_party_audio": false
+ }
+]

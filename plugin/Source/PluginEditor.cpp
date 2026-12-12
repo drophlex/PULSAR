@@ -53,6 +53,21 @@ juce::WebBrowserComponent::Options PulsarEditor::makeOptions() {
       chooser = std::make_unique<juce::FileChooser>("A sample for PULSAR", juce::File::getSpecialLocation(juce::File::userMusicDirectory), "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.m4a;*.ogg");
       chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this, done](const juce::FileChooser& fc) {
         auto f = fc.getResult(); done(f.existsAsFile() ? proc.loadUserSample(f) : juce::var()); }); })
+    // PULSAR 3.6 · MY LIBRARY: your own sounds (the sample CDs you own, your recordings) in Music/PULSAR Library, in any
+    // sub-folders. PULSAR lists them; the one you pick is loaded into the project like LOAD YOUR SAMPLE. Nothing leaves the Mac.
+    .withNativeFunction("libList", [](const juce::Array<juce::var>&, Completion done) {
+      auto root = juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile("PULSAR Library");
+      if (!root.isDirectory()) { root.createDirectory(); root.getChildFile("Put your samples here (any sub-folders).txt").replaceWithText("PULSAR · MY LIBRARY\nCopy WAV, AIFF, FLAC or MP3 files here, in folders if you like (KICKS, LOOPS 120...).\nIn PULSAR: SOUND > MY LIBRARY > the refresh button.\n"); }
+      juce::Array<juce::var> items; int n = 0;
+      for (const auto& e : juce::RangedDirectoryIterator(root, true, "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.m4a;*.ogg", juce::File::findFiles)) {
+        if (++n > 20000) break; const auto f = e.getFile();
+        juce::DynamicObject::Ptr o = new juce::DynamicObject(); o->setProperty("path", f.getFullPathName()); o->setProperty("name", f.getFileNameWithoutExtension());
+        o->setProperty("group", f.getParentDirectory() == root ? juce::String("·") : f.getParentDirectory().getRelativePathFrom(root)); items.add(juce::var(o.get())); }
+      juce::DynamicObject::Ptr r = new juce::DynamicObject(); r->setProperty("root", root.getFullPathName()); r->setProperty("items", items); done(juce::var(r.get())); })
+    .withNativeFunction("libLoad", [this](const juce::Array<juce::var>& a, Completion done) {
+      const juce::File f(a.size() > 0 ? a[0].toString() : juce::String()); done(f.existsAsFile() ? proc.loadUserSample(f) : juce::var()); })
+    .withNativeFunction("libReveal", [](const juce::Array<juce::var>&, Completion done) {
+      juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile("PULSAR Library").startAsProcess(); done(juce::var()); })
     .withNativeFunction("openFile", [this](const juce::Array<juce::var>& a, Completion done) {
       chooser = std::make_unique<juce::FileChooser>("Open", lastDir(), a.size() > 0 ? a[0].toString() : "*.pulsar");
       chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [done](const juce::FileChooser& fc) {

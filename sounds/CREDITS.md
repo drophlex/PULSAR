@@ -20,6 +20,8 @@ Every sound here may be shared freely. PULSAR packs them; the credits and licenc
 | designed | PULSAR (Big Rusty + Frankensnare) | CC0 | 16 |
 | designed | PULSAR (Big Rusty Drums + synthesis) | CC0 | 16 |
 | breaks hifi | played in PULSAR on SM Drums + Big Rusty Drums | CC0 | 5 |
+| fine | PULSAR FINE synthesis, clean and high definition (tools/build_fine_sounds.py) | CC0 | 39 |
+| fine breaks | played in PULSAR on the FINE kit, humanized | CC0 | 6 |
 
 ## Original libraries
 

@@ -215,7 +215,7 @@ body.filedrop{outline:3px dashed var(--beam);outline-offset:-6px}
   <div id="top">
     <div id="logo"><canvas id="logoC" width="60" height="60"></canvas><div><b>PULSAR</b><small data-i="a drum machine for broken beats">a drum machine for broken beats</small></div></div>
     <div class="vsw" id="viewSw"><button id="vLive" class="on">LIVE</button><button id="vGrid">GRID</button></div><button id="play">▶ PLAY</button><button id="rec" class="hot" title="Record pads, knob moves and FX into the pattern">● REC</button>
-    <div class="grp"><span class="lbl">BPM</span><div id="bpm">120</div><button id="tap">TAP</button></div>
+    <div class="grp"><span class="lbl">BPM</span><div id="bpm">120</div><button id="tap">TAP</button><button id="tsync" title="Tempo: the DAW's or PULSAR's own" style="display:none">DAW</button></div>
     <div class="grp"><span class="lbl" data-i="PATTERN">PATTERN</span><div class="pats" id="pats"></div><button id="songBtn">SONG</button></div>
     <div class="grp"><select id="style"></select><span class="lbl" data-i="COMPLEX">COMPLEX</span><input id="cplx" type="range" min="0" max="100" value="50" style="width:70px">
       <button id="gen" data-i="GENERATE">⚡ GENERATE</button><button id="vary" data-i="VARY">VARY</button><button id="build" data-i="BUILD TRACK">BUILD TRACK</button></div>
@@ -244,7 +244,7 @@ body.filedrop{outline:3px dashed var(--beam);outline-offset:-6px}
   <div class="cr">Dark Funk Durcal <span data-i="design">design</span> · <span data-i="built at">built at</span> <b style="color:var(--beam)">POLARIS SOUND LAB</b> · Mérida, Yucatán<br>Instagram @polaris.sound.lab · YouTube @PolarisSoundLab<br><span data-i="free and open source">free and open source</span></div></div></div>
 <div id="toast"></div>
 <div id="help"><div class="box" id="helpBox"></div></div>
-<input type="file" id="fileIn" accept=".pulsar,.json" style="display:none"><input type="file" id="smpIn" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" style="display:none">
+<input type="file" id="fileIn" accept=".pulsar,.json" style="display:none"><input type="file" id="libIn" webkitdirectory multiple style="display:none"><input type="file" id="smpIn" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg" style="display:none">
 <script>
 /*JS*/
 </script>
