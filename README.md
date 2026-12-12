@@ -54,6 +54,15 @@ Then go to Ableton → *Settings → Plug-ins → Use VST3 Plug-in System Folder
 - It has **238 automatable parameters**, including the 16 tricks as on/off switches you can record in the arrangement.
 - Everything is saved inside the Live set.
 
+## New in 3.6 · FINE
+
+- **The FINE library**: 39 clean, high-definition sounds and 6 humanized breaks, made in PULSAR (CC0): round kicks, layered claps, crisp hats, shakers, congas, bongos, disco toms, sweeps.
+- **Three new styles**: **FRENCH TOUCH** (filter house), **FILTER DISCO** and **FRENCH ELECTRO**, with the pump, swing, ghost notes and fills. PULSAR now opens on FRENCH TOUCH.
+- **Cleaner sound everywhere**: the styles' drive and the kits' grit were turned down (BIG BEAT, the first style, measured 14 dB less distortion).
+- **Tempo**: in a DAW PULSAR follows the DAW until you change the BPM; then it runs on its own tempo (**OWN**), and **DAW** brings it back. In the stand-alone app the BPM was stuck at 120: fixed. Drag, scroll or double-click the BPM to type it.
+- **MY LIBRARY** (SOUND tab): your own sounds in *Music / PULSAR Library* (plug-in) or any folder (web), browsable by folder and searchable. They stay on your computer.
+- Room for 640 sounds (was 192) and ~9 minutes of your own samples in the plug-in.
+
 ## What's inside
 
 - **16 tracks**, each a synth (14 drum models), a sample or a **break** sliced into 32 steps.
@@ -122,6 +131,8 @@ PULSAR es una caja de ritmos para big beat, braindance, drill'n'bass, jungle y t
 **Inicio rápido:** abre **[drophlex.github.io/PULSAR](https://drophlex.github.io/PULSAR/)** en Chrome → **EMPEZAR** → elige un **estilo** → **⚡ GENERAR** → tócalo con los faders, los pads y los 16 trucos (toque = fijo, mantener = momentáneo) → **● REC** graba tus movimientos → **ARMAR TEMA** hace una canción → **⤓ MIDI** o **● WAV** a tu DAW.
 
 **Ableton Live en Mac (VST3 · AU):** en Terminal pega `curl -fsSL https://drophlex.github.io/PULSAR/install.sh | bash`. Luego en Ableton ve a *Ajustes → Plug-ins → Usar carpetas de sistema VST3 → Volver a escanear*. PULSAR sigue el play, el tempo y el compás de Live. Las notas C1–D#2 tocan los pads. Tiene 238 parámetros automatizables, entre ellos los 16 trucos, y todo se guarda en el set. **Nuevo en PULSAR 2:**
+
+**Nuevo en 3.6 · FINE:** la librería **FINE** (39 sonidos limpios y en alta definición + 6 breaks humanizados, hechos en PULSAR, CC0); tres estilos nuevos, **FRENCH TOUCH** (filter house), **FILTER DISCO** y **FRENCH ELECTRO**; mucho menos saturación en todos los estilos; el **BPM** ya se puede cambiar (en un DAW sigue al DAW hasta que lo cambias: **PROPIO**, y **DAW** lo regresa; en la app sola estaba fijo en 120); arrastra, gira la rueda o doble clic para escribirlo; y **MI LIBRERÍA** en la pestaña SONIDO: tus propios sonidos en *Música / PULSAR Library* (o cualquier carpeta en la web), por carpeta y con buscador, sin salir de tu computadora.
 
 - **Multi-salida**: 8 salidas estéreo extra, y cada pista puede ir a su propio canal de Ableton.
 - **Arrastrar el patrón como MIDI** a una pista de Ableton.

@@ -16,7 +16,7 @@ const ES = { 'a drum machine for broken beats': 'una caja de ritmos para beats r
   'RANDOM': 'AZAR', 'COMP': 'COMP', 'HUMAN': 'HUMANO', 'REV SIZE': 'TAMAÑO REV', 'DLY TIME': 'TIEMPO DLY', 'DLY FB': 'REPETIC.', 'VOLUME': 'VOLUMEN',
   'CLEAR MOTION': 'BORRAR MOVIMIENTOS', 'Pick a step (right click or long press) to edit it.': 'Elige un paso (clic derecho o mantener) para editarlo.',
   'kit': 'kit', 'saved': 'guardado', 'Recording motion: knobs, pads and FX go into the pattern': 'Grabando: perillas, pads y efectos entran al patrón',
-  'Generated': 'Generado', 'Variation': 'Variación', 'A whole track in the song': 'Un tema completo en la canción', 'MIDI saved': 'MIDI guardado', 'Recording audio…': 'Grabando audio…',
+  'Generated': 'Generado', 'MY LIBRARY': 'MI LIBRERÍA', 'OPEN MY LIBRARY': 'ABRIR MI LIBRERÍA', 'CHOOSE A FOLDER': 'ELEGIR UNA CARPETA', 'FOLDER': 'CARPETA', 'ALL': 'TODO', 'search…': 'buscar…', 'Nothing found': 'Nada encontrado', 'sounds': 'sonidos', 'The folder is empty: copy your sounds in and press ↻': 'La carpeta está vacía: copia tus sonidos y presiona ↻', 'Copy your own sounds (your sample CDs, your recordings) into Music / PULSAR Library, in folders if you like. They stay on your Mac.': 'Copia tus propios sonidos (tus sample CDs, tus grabaciones) en Música / PULSAR Library, en carpetas si quieres. Se quedan en tu Mac.', 'Pick a folder of your own sounds: they are loaded only on this computer.': 'Elige una carpeta con tus propios sonidos: se cargan solo en esta computadora.', 'OWN': 'PROPIO', 'Own tempo': 'Tempo propio', 'Follows the DAW tempo': 'Sigue el tempo del DAW', 'Own tempo (DAW button: follow the DAW again)': 'Tempo propio (botón DAW: volver a seguir al DAW)', 'Variation': 'Variación', 'A whole track in the song': 'Un tema completo en la canción', 'MIDI saved': 'MIDI guardado', 'Recording audio…': 'Grabando audio…',
   'WAV saved': 'WAV guardado', 'Sample loaded': 'Sample cargado', 'Copied': 'Copiado', 'Pasted': 'Pegado', 'ADD': 'AÑADIR', 'SONG MODE': 'MODO CANCIÓN', 'repeats': 'veces',
   'PATTERN LENGTH': 'LARGO DEL PATRÓN', 'PATTERN SWING': 'SWING DEL PATRÓN', 'sounds': 'sonidos', 'YOUR SAMPLES': 'TUS SAMPLES', 'SYNTH MODEL': 'MODELO', 'FOLLOW': 'SEGUIR' };
 let LANG = LS.get('pulsar.lang') === 'es' ? 'es' : 'en';
@@ -25,7 +25,7 @@ function applyLang() { $$('[data-i]').forEach(e => { e.textContent = tr(e.datase
 
 // ------------------------------------------------------------------ state
 const UI = { view: LS.get('pulsar.view') || 'LAB', cur: 0, sel: 0, selStep: -1, page: 0, tab: 'SOUND', playing: false, rec: false, fx: 0, fillHold: false, songOn: false, song: [[0, 1]],
-  style: 'BIG BEAT', cplx: 0.5, seed: 1, pats: [], kit: [], tele: null, clip: null, dirty: -1, sounds: [], soundIdx: {}, userSamples: [], wavRec: false };
+  style: 'FRENCH TOUCH', cplx: 0.5, seed: 1, pats: [], kit: [], tele: null, clip: null, dirty: -1, sounds: [], soundIdx: {}, userSamples: [], wavRec: false };
 const PARAMS = new Float32Array(P_COUNT);
 PARAMS[XGID(XG.VELSENS)] = 1;
 Object.entries({ BPM: 120, SWING: 0, MASTER: .8, REVSIZE: .5, REVTONE: .6, DLYTIME: 3, DLYFB: .4, DLYTONE: .6, COMP: .3, DRIVE: 0, DUCKSRC: 0, DUCKTIME: .35, STUTLEN: 1, HUMAN: 0, WIDTH: 1 }).forEach(([k, v]) => (PARAMS[G[k]] = v));
@@ -181,7 +181,13 @@ function knob(label, get, set, min, max, fmt = v => v.toFixed(2), def) {
   el.redraw = draw; draw(); return el;
 }
 function dragNum(el, get, set, min, max) { let st = null; el.onpointerdown = e => { st = { y: e.clientY, v: get() }; el.setPointerCapture(e.pointerId); };
-  el.onpointermove = e => { if (!st) return; const v = clamp(Math.round(st.v + (st.y - e.clientY) / 8), min, max); if (v !== get()) set(v); }; el.onpointerup = () => (st = null); }
+  el.onpointermove = e => { if (!st || el.isContentEditable) return; const v = clamp(Math.round(st.v + (st.y - e.clientY) / 8), min, max); if (v !== get()) set(v); }; el.onpointerup = () => (st = null);
+  // PULSAR 3.6: the mouse wheel, and a double click to type the number
+  el.onwheel = e => { e.preventDefault(); const v = clamp(get() + (e.deltaY < 0 ? 1 : -1), min, max); if (v !== get()) set(v); };
+  el.ondblclick = () => { st = null; el.contentEditable = 'true'; el.focus(); document.getSelection().selectAllChildren(el); };
+  const commit = () => { if (!el.isContentEditable) return; el.contentEditable = 'false'; const v = parseFloat(el.textContent); if (isFinite(v)) set(clamp(Math.round(v), min, max)); el.textContent = get(); };
+  el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { el.contentEditable = 'false'; el.textContent = get(); } e.stopPropagation(); };
+  el.onblur = commit; }
 const tk = (t, k, label, min = 0, max = 1, fmt, def) => { const el = knob(label, () => tp(t, k), v => setTP(t, k, v), min, max, fmt, def); el.dataset.pid = TPID(t, k); return el; };
 const gknob = (k, label, min, max, fmt, def) => { const el = knob(label, () => PARAMS[k], v => setP(k, v), min, max, fmt, def); el.dataset.pid = k; return el; };
 const pct = v => Math.round(v * 100) + '%';
@@ -207,6 +213,7 @@ function renderPanel() {
       P.append(h('div', { style: 'display:flex;gap:4px' }, prev, sel, next));
       const up = h('button', { class: 'full', style: 'margin-top:6px' }, '⤒ ' + tr('LOAD YOUR SAMPLE')); up.onclick = () => Bridge.kind === 'plugin' ? Bridge._call('openSample', []).then(r => r ? userSampleIn(r.name, r.idx, r.bpm, r.bars) : toast('✕')) : $('#smpIn').click(); P.append(up);
       P.append(h('div', { class: 'knobs' }, tk(t, T.TUNE, 'TUNE', -24, 24, v => (v > 0 ? '+' : '') + v.toFixed(1), 0), tk(t, T.DECAY, 'DECAY', 0, 1, pct, 1), tk(t, T.START, 'START POINT', 0, 1, pct, 0), tk(t, T.ATK, 'ATTACK', 0, 1, pct, 0), tk(t, T.DRIVE, 'DRIVE', 0, 1, pct, 0)));
+      P.append(libraryPanel(t));
       if (window.Pro) Pro.soundExtras(P, t);
       if ((tp(t, T.MODE) | 0) === 2) P.append(chips(['REPITCH', 'STRETCH TO TEMPO'], tp(t, T.STRETCH) | 0, i => { setTP(t, T.STRETCH, i); renderPanel(); }));
       P.append(chips(['REVERSE'], tp(t, T.REV) > .5 ? 0 : -1, () => { setTP(t, T.REV, tp(t, T.REV) > .5 ? 0 : 1); renderPanel(); }));
@@ -356,10 +363,44 @@ async function addUserSample(file) {
   const idx = await Bridge.addSample(Float32Array.from(d), sr, bpm, bars ? bars * 16 : 16, name);
   userSampleIn(name, idx, bpm, bars);
 }
-function userSampleIn(name, idx, bpm, bars, track) {
+// PULSAR 3.6 · MY LIBRARY: browse your own folder of sounds (plug-in: Music/PULSAR Library; web: a folder you pick),
+// audition by loading onto the selected track. Already loaded sounds are reused, not loaded twice.
+const LIB = { items: null, root: '', files: null, group: '', q: '', loaded: {} };
+async function libRefresh() {
+  if (Bridge.kind === 'plugin') { const r = await Bridge._call('libList', []); LIB.items = (r && r.items) || []; LIB.root = (r && r.root) || ''; }
+  else if (!LIB.files) { $('#libIn').click(); return; }
+  LIB.group = LIB.group && LIB.items.some(i => i.group === LIB.group) ? LIB.group : ''; renderPanel();
+}
+async function libPick(it, t) {
+  const key = it.path; if (LIB.loaded[key] !== undefined) { const u = UI.sounds.find(x => x.idx === LIB.loaded[key]); if (u) { userSampleIn(u.name, u.idx, u.bpm, 0, t, true); return; } }
+  let r = null;
+  if (Bridge.kind === 'plugin') r = await Bridge._call('libLoad', [it.path]);
+  else { const f = LIB.files[it.i]; const before = UI.sounds.length; UI.sel = t; await addUserSample(f); const u = UI.sounds[UI.sounds.length - 1]; if (UI.sounds.length > before) LIB.loaded[key] = u.idx; return; }
+  if (!r) { toast('✕'); return; } LIB.loaded[key] = r.idx; userSampleIn(r.name, r.idx, r.bpm, r.bars, t);
+}
+function libraryPanel(t) {
+  const box = h('div', { class: 'lib' }, h('div', { class: 'sec' }, tr('MY LIBRARY')));
+  const ref = h('button', {}, LIB.items ? '↻' : (Bridge.kind === 'plugin' ? '↻ ' + tr('OPEN MY LIBRARY') : '📁 ' + tr('CHOOSE A FOLDER')));
+  ref.onclick = () => { if (Bridge.kind === 'web') LIB.files = null; libRefresh(); };
+  const row = h('div', { style: 'display:flex;gap:4px;margin-bottom:4px' }, ref);
+  if (Bridge.kind === 'plugin') { const fo = h('button', {}, tr('FOLDER')); fo.onclick = () => Bridge._call('libReveal', []); row.append(fo); }
+  box.append(row);
+  if (!LIB.items) { box.append(h('div', { class: 'hint' }, Bridge.kind === 'plugin' ? tr('Copy your own sounds (your sample CDs, your recordings) into Music / PULSAR Library, in folders if you like. They stay on your Mac.') : tr('Pick a folder of your own sounds: they are loaded only on this computer.'))); return box; }
+  const groups = [...new Set(LIB.items.map(i => i.group))].sort();
+  const gs = h('select', { class: 'full' }, h('option', { value: '' }, tr('ALL') + ` (${LIB.items.length})`), ...groups.map(g => { const o = h('option', { value: g }, g); if (g === LIB.group) o.selected = true; return o; }));
+  gs.onchange = () => { LIB.group = gs.value; renderPanel(); };
+  const q = h('input', { class: 'full', placeholder: tr('search…'), value: LIB.q, style: 'margin:4px 0' }); q.oninput = () => { LIB.q = q.value; list(); }; q.onkeydown = e => e.stopPropagation();
+  const ul = h('div', { class: 'liblist', style: 'max-height:220px;overflow:auto' });
+  const list = () => { ul.innerHTML = ''; const qq = LIB.q.toLowerCase(); let n = 0;
+    for (const it of LIB.items) { if (LIB.group && it.group !== LIB.group) continue; if (qq && !(it.name + ' ' + it.group).toLowerCase().includes(qq)) continue; if (++n > 400) break;
+      const b = h('button', { class: 'full libit' + (LIB.loaded[it.path] !== undefined ? ' on' : ''), title: it.group + ' / ' + it.name, style: 'text-align:left;margin:1px 0' }, it.name); b.onclick = () => libPick(it, t); ul.append(b); }
+    if (!n) ul.append(h('div', { class: 'hint' }, LIB.items.length ? tr('Nothing found') : tr('The folder is empty: copy your sounds in and press ↻'))); };
+  list(); box.append(gs, q, ul); return box;
+}
+function userSampleIn(name, idx, bpm, bars, track, again) {
   if (track !== undefined) UI.sel = track;
   if (idx < 0) { toast('memory full'); return; }
-  UI.sounds.push({ id: 'user/' + name, group: 'user', name, idx, bpm }); UI.soundIdx['user/' + name] = idx;
+  if (!again) { UI.sounds.push({ id: 'user/' + name, group: 'user', name, idx, bpm }); UI.soundIdx['user/' + name] = idx; }
   const t = UI.sel; setTP(t, T.MODE, bpm ? 2 : 1); setTP(t, T.SMP, idx); setTP(t, T.DECAY, bpm ? .35 : 1); UI.kit[t].n = name.toUpperCase().slice(0, 12); refreshTrack(t); toast(tr('Sample loaded') + (bpm ? ` · ${bpm} BPM, ${bars} bar(s)` : ''));
 }
 
@@ -369,7 +410,7 @@ function onTele(tele, scope) {
   UI.tele = tele; lastTele = performance.now();
   if (!!tele[0] !== UI.playing) { UI.playing = !!tele[0]; $('#play').classList.toggle('on', UI.playing); $('#play').textContent = UI.playing ? '■ STOP' : '▶ PLAY'; }
   if (tele[2] !== UI.cur && UI.playing) { UI.cur = tele[2] | 0; renderGrid(); renderFX(); }
-  const bt = String(Math.round(tele[1])); if ($('#bpm').textContent !== bt) $('#bpm').textContent = bt;
+  const bt = String(Math.round(tele[1])); if (!$('#bpm').isContentEditable && $('#bpm').textContent !== bt) $('#bpm').textContent = bt;
   if (UI.rec && tele[6] !== UI.dirty) { UI.dirty = tele[6]; Bridge.getPat(UI.cur).then(r => { UI.pats[UI.cur] = new Uint8Array(r.bytes); renderGrid(); renderFX(); }); }
   const rows = $$('.row');
   for (let t = 0; t < NT; t++) { const row = rows[t]; if (!row) continue; const s = tele[16 + t] | 0;
@@ -416,7 +457,7 @@ function renderHelp() {
 }
 
 // ------------------------------------------------------------------ wiring
-function renderAll() { renderRows(); setView(UI.view); renderPanel(); renderFX(); renderMacros(); renderPats(); $('#bpm').textContent = Math.round(PARAMS[G.BPM]); $('#style').value = UI.style; $('#cplx').value = Math.round(UI.cplx * 100); applyLang(); }
+function renderAll() { if (window.syncBtn) syncBtn(); renderRows(); setView(UI.view); renderPanel(); renderFX(); renderMacros(); renderPats(); $('#bpm').textContent = Math.round(PARAMS[G.BPM]); $('#style').value = UI.style; $('#cplx').value = Math.round(UI.cplx * 100); applyLang(); }
 function openSide() { $('#side').classList.add('open'); }
 function wire() {
   const st = $('#style'); for (const n of Object.keys(STYLES)) st.append(h('option', { value: n }, n)); st.value = UI.style;
@@ -425,11 +466,19 @@ function wire() {
   $('#gen').onclick = doGenerate; $('#vary').onclick = doVary; $('#build').onclick = doBuild;
   $('#vLive').onclick = () => setView('LIVE'); $('#vGrid').onclick = () => setView('GRID');
   $('#play').onclick = togglePlay; $('#rec').onclick = toggleRec;
-  dragNum($('#bpm'), () => Math.round(PARAMS[G.BPM]), v => { setP(G.BPM, v); $('#bpm').textContent = v; }, 40, 300);
-  let taps = []; $('#tap').onclick = () => { const n = performance.now(); taps = taps.filter(x => n - x < 2000); taps.push(n); if (taps.length > 2) { const d = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); const b = Math.round(60000 / d); setP(G.BPM, b); $('#bpm').textContent = b; } };
+  // PULSAR 3.6: in a DAW the tempo is the DAW's until you change it here: then PULSAR runs on its own (OWN), DAW goes back
+  const ownTempo = () => { if (Bridge.kind === 'plugin' && !(PARAMS[G.FREE] > .5)) { setP(G.FREE, 1); syncBtn(); toast(tr('Own tempo (DAW button: follow the DAW again)')); } };
+  window.syncBtn = () => { const b = $('#tsync'); if (!b) return; b.style.display = Bridge.kind === 'plugin' ? '' : 'none'; const own = PARAMS[G.FREE] > .5; b.textContent = own ? tr('OWN') : 'DAW'; b.classList.toggle('on', !own); };
+  $('#tsync').onclick = () => { setP(G.FREE, PARAMS[G.FREE] > .5 ? 0 : 1); syncBtn(); toast(PARAMS[G.FREE] > .5 ? tr('Own tempo') : tr('Follows the DAW tempo')); };
+  syncBtn();
+  dragNum($('#bpm'), () => Math.round(PARAMS[G.BPM]), v => { ownTempo(); setP(G.BPM, v); $('#bpm').textContent = v; }, 40, 300);
+  let taps = []; $('#tap').onclick = () => { const n = performance.now(); taps = taps.filter(x => n - x < 2000); taps.push(n); if (taps.length > 2) { const d = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); const b = Math.max(40, Math.min(300, Math.round(60000 / d))); ownTempo(); setP(G.BPM, b); $('#bpm').textContent = b; } };
   $('#songBtn').onclick = () => { UI.songOn = !UI.songOn; pushSong(); renderPats(); if (UI.tab === 'SONG') renderPanel(); };
   $('#midiBtn').onclick = exportMidi; $('#wavBtn').onclick = toggleWav; $('#saveBtn').onclick = save; $('#loadBtn').onclick = () => Bridge.kind === 'plugin' ? Bridge._call('openFile', ['*.pulsar;*.json']).then(r => { if (r) try { loadProject(r.text); toast(r.name); } catch (er) { toast('✕ ' + er.message); } }) : $('#fileIn').click();
   $('#fileIn').onchange = async e => { const f = e.target.files[0]; if (f) try { loadProject(await f.text()); toast(f.name); } catch (er) { toast('✕ ' + er.message); } e.target.value = ''; };
+  $('#libIn').onchange = e => { const fs = [...e.target.files].filter(f => /\.(wav|aiff?|flac|mp3|ogg|m4a)$/i.test(f.name)); LIB.files = fs;
+    LIB.items = fs.map((f, i) => { const rp = (f.webkitRelativePath || f.name).split('/'); return { i, path: f.webkitRelativePath || f.name, name: f.name.replace(/\.[^.]+$/, ''), group: rp.length > 2 ? rp.slice(1, -1).join('/') : '·' }; });
+    toast(LIB.items.length + ' ' + tr('sounds')); renderPanel(); e.target.value = ''; };
   $('#smpIn').onchange = async e => { const f = e.target.files[0]; if (f) try { await addUserSample(f); } catch (er) { toast('✕ ' + er.message); } e.target.value = ''; };
   $('#helpBtn').onclick = () => { renderHelp(); $('#help').style.display = 'grid'; }; $('#help').onclick = () => ($('#help').style.display = 'none');
   $('#langBtn').onclick = () => { LANG = LANG === 'es' ? 'en' : 'es'; LS.set('pulsar.lang', LANG); renderAll(); };
@@ -465,8 +514,8 @@ async function boot() {
       UI.fx = pr.fx | 0; UI.playing = !!pr.playing; UI.learn = pr.learn || {};
     }
     wire();
-    if (saved) { try { loadProject(saved); } catch (e) { applyKit('BIG BEAT'); UI.pats[0] = generate('BIG BEAT', 7, .45); pushAll(); } }
-    else { applyKit('BIG BEAT'); setP(G.BPM, 132); setP(G.DRIVE, 0); setP(G.COMP, .35); UI.pats[0] = generate('BIG BEAT', 7, .45); pushAll(); }
+    if (saved) { try { loadProject(saved); } catch (e) { applyKit('FRENCH TOUCH'); UI.pats[0] = generate('FRENCH TOUCH', 7, .45); pushAll(); } }
+    else { applyKit('FRENCH TOUCH'); setP(G.BPM, 124); setP(G.SWING, .09); setP(G.DRIVE, 0); setP(G.COMP, .35); UI.pats[0] = generate('FRENCH TOUCH', 7, .45); pushAll(); }
     renderAll(); $('#splash').remove(); if (window.Pro) Pro.boot(); if (window.Lab) Lab.boot(); if (window.Hyper) Hyper.boot(); if (typeof Coach !== 'undefined') Coach.show();
   };
 }

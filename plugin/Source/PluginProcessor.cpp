@@ -6,7 +6,7 @@ using namespace pulsar;
 static const char* FXN[16] = { "STUTTER", "ROLL", "DRILL", "GLITCH", "REVERSE", "TAPE STOP", "CRUSH", "FILTER", "RISE", "HALF", "DOUBLE", "GATE", "DUB", "WARP", "DROP", "FILL" };
 static const char* DLYDIV[8] = { "1/32", "1/16", "1/16T", "1/8", "1/8T", "1/8.", "1/4", "1/2" };
 static const char* STUT[4] = { "1/8", "1/16", "1/32", "1/48" };
-static constexpr int USER_FLOATS = 8 * 1024 * 1024;              // room for your own samples: ~3 min at 44.1 kHz
+static constexpr int USER_FLOATS = 24 * 1024 * 1024;             // room for your own samples (MY LIBRARY, LOAD, resample): ~9 min at 44.1 kHz (3.6: was ~3)
 
 // the main stereo output and eight more (off until you turn them on in the DAW): a track whose OUT is BUS n plays there
 juce::AudioProcessor::BusesProperties PulsarProcessor::busesProps() {
@@ -68,6 +68,7 @@ PulsarProcessor::PulsarProcessor()
     defs.push_back({ "t" + juce::String(t + 1) + "high", n + " High", { TXID(t, XT_HIGH), -1, 1, 0 } });
   }
 
+  g(G_FREE, "owntempo", "Own Tempo (not the DAW's)", 0, 1, 2);   // PULSAR 3.6, appended: the older parameters keep their places
   lastHost = std::make_unique<std::atomic<float>[]>(defs.size());
   for (size_t i = 0; i < defs.size(); i++) {
     auto& d = defs[i]; hp.push_back(d.h); const int ix = (int)i;
@@ -80,7 +81,7 @@ PulsarProcessor::PulsarProcessor()
       if (h.eng == G_DLYTIME) return juce::String(DLYDIV[juce::jlimit(0, 7, (int)x)]);
       if (h.eng == G_STUTLEN) return juce::String(STUT[juce::jlimit(0, 3, (int)x)]);
       if (h.eng == XG_ID(XG_REPEAT)) { static const char* R[5] = { "OFF", "1/8", "1/16", "1/32", "1/16T" }; return juce::String(R[juce::jlimit(0, 4, (int)x)]); }
-      if (h.eng == XG_ID(XG_XYON)) return juce::String(x >= 0.5f ? "ON" : "OFF");
+      if (h.eng == XG_ID(XG_XYON) || h.eng == G_FREE) return juce::String(x >= 0.5f ? "ON" : "OFF");
       if (h.eng >= X_BASE + XG_NGLOBAL && ((h.eng - X_BASE - XG_NGLOBAL) % XT_NPARAM == XT_LOW || (h.eng - X_BASE - XG_NGLOBAL) % XT_NPARAM == XT_HIGH)) return (x > 0 ? "+" : "") + juce::String(x * 12.f, 1) + " dB";
       if (h.eng >= G_NGLOBAL && (h.eng - G_NGLOBAL) % T_NPARAM == T_TUNE) return (x > 0 ? "+" : "") + juce::String(x, 1) + " st";
       if (h.eng >= G_NGLOBAL && (h.eng - G_NGLOBAL) % T_NPARAM == T_PAN) return std::abs(x) < 0.02f ? juce::String("C") : (x < 0 ? "L" : "R") + juce::String(juce::roundToInt(std::abs(x) * 100));
@@ -147,16 +148,19 @@ void PulsarProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
   Engine& E = *eng;
   applyHost();
   // the DAW's transport: when it plays, PULSAR plays with it, on its tempo and on its bar
-  bool hpl = false; double bpm = 120, ppq = 0; bool hasPpq = false;
+  bool hpl = false; double bpm = 120, ppq = 0; bool hasPpq = false; bool hostHasTempo = false;
   if (auto* ph = getPlayHead()) if (auto pos = ph->getPosition()) {
-    hpl = pos->getIsPlaying(); if (auto b = pos->getBpm()) bpm = *b; if (auto q = pos->getPpqPosition()) { ppq = *q; hasPpq = true; } }
+    hpl = pos->getIsPlaying(); if (auto b = pos->getBpm()) { bpm = *b; hostHasTempo = true; } if (auto q = pos->getPpqPosition()) { ppq = *q; hasPpq = true; } }
   bpm = juce::jlimit(20.0, 400.0, bpm);
   // like XO: PULSAR's own PLAY and STOP are independent of the DAW, and it always runs at the DAW's tempo. The DAW's play
   // starts it on the bar; the DAW's stop stops it only if the DAW started it (not if you pressed PLAY yourself).
-  E.hostSync = true; E.hostPlaying = hpl; E.hostBpm = (float)bpm;
+  // PULSAR 3.6: the tempo was always the DAW's, so the BPM could not be changed (and in the stand-alone app, which has no
+  // DAW, it was stuck at 120). Now: in a DAW it follows the DAW's tempo unless OWN TEMPO is on; the app always uses its own.
+  const bool own = E.params[G_FREE] > 0.5f || wrapperType == wrapperType_Standalone || !hostHasTempo;
+  E.hostSync = !own; E.hostPlaying = hpl; E.hostBpm = (float)bpm;
   // PULSAR 3.4: the DAW's PLAY and STOP never start or stop PULSAR (its own PLAY / STOP do, like XO). If PULSAR is
   // playing when the DAW starts, or the DAW jumps or loops, PULSAR lines up on the DAW's bar so both stay together.
-  if (E.playing && hpl && hasPpq && (!hostWasPlaying || std::abs(ppq - (lastPpq + lastBlockBeats)) > 0.2)) startAt(ppq, bpm);
+  if (!own && E.playing && hpl && hasPpq && (!hostWasPlaying || std::abs(ppq - (lastPpq + lastBlockBeats)) > 0.2)) startAt(ppq, bpm);
   hostStarted = false;
   hostWasPlaying = hpl; lastPpq = ppq; lastBlockBeats = n / sr * bpm / 60.0;
 

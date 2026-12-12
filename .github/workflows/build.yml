@@ -1,7 +1,7 @@
 name: Build PULSAR plug-in (macOS)
 on:
   push:
-    branches: [main, pulsar-3]
+    branches: [main, pulsar-3, pulsar-3.6]
     paths: ['engine/**', 'plugin/**', 'ui/**', 'installer/**', 'test/**', 'sounds/**', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:

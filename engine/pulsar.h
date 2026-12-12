@@ -6,7 +6,7 @@
 
 namespace pulsar {
 
-constexpr int NT = 16, NS = 64, NPAT = 16, NLANE = 12, SONGMAX = 64, MAXSMP = 192;
+constexpr int NT = 16, NS = 64, NPAT = 16, NLANE = 12, SONGMAX = 64, MAXSMP = 640;   // (3.6: was 192: the library had grown to 180, which left 12 slots for your own samples)
 constexpr int POOL = 16 * 1024 * 1024;                 // sample memory (floats): ~6 min at 44.1 kHz
 
 // ------------------------------------------------------------------ pattern data (shared byte layout with the UI)
@@ -25,7 +25,7 @@ enum TP {   // per track
   T_CUT, T_RES, T_FTYPE, T_LEVEL, T_PAN, T_SENDR, T_SENDD, T_CHOKE, T_DUCK, T_SWING, T_ROLE, T_ATK, T_NPARAM = 24 };
 enum GP {   // global
   G_BPM, G_SWING, G_MASTER, G_REVSIZE, G_REVTONE, G_DLYTIME, G_DLYFB, G_DLYTONE, G_COMP, G_DRIVE, G_DUCKSRC, G_DUCKTIME,
-  G_STUTLEN, G_HUMAN, G_WIDTH, G_NGLOBAL = 16 };
+  G_STUTLEN, G_HUMAN, G_WIDTH, G_FREE, G_NGLOBAL = 16 };   // G_FREE (PULSAR 3.6, the free slot 15): 1 = PULSAR's own tempo in a DAW, 0 = the DAW's
 inline int TPID(int t, int k) { return G_NGLOBAL + t * T_NPARAM + k; }
 // v2 parameters, appended after the original 400 so older projects, sets and automation keep their numbers
 constexpr int X_BASE = G_NGLOBAL + NT * T_NPARAM;
@@ -105,7 +105,7 @@ struct Engine {
     sr = rate; pool = mem; for (int i = 0; i < P_COUNT; i++) params[i] = 0;
     params[G_BPM] = 120; params[G_SWING] = 0; params[G_MASTER] = 0.8f; params[G_REVSIZE] = 0.5f; params[G_REVTONE] = 0.6f;
     params[G_DLYTIME] = 3; params[G_DLYFB] = 0.4f; params[G_DLYTONE] = 0.6f; params[G_COMP] = 0.3f; params[G_DRIVE] = 0.f;
-    params[G_DUCKSRC] = 0; params[G_DUCKTIME] = 0.35f; params[G_STUTLEN] = 1; params[G_HUMAN] = 0; params[G_WIDTH] = 1;
+    params[G_DUCKSRC] = 0; params[G_DUCKTIME] = 0.35f; params[G_STUTLEN] = 1; params[G_HUMAN] = 0; params[G_WIDTH] = 1; params[G_FREE] = 0;
     params[XG_ID(XG_XYON)] = 0; params[XG_ID(XG_XYX)] = 0; params[XG_ID(XG_XYY)] = 0; params[XG_ID(XG_REPEAT)] = 0; params[XG_ID(XG_VELSENS)] = 1; params[XG_ID(XG_DV)] = 0; params[XG_ID(XG_DVTONE)] = 0.6f; params[XG_ID(XG_LIMIT)] = 1;
     held = 0; nev = 0;
     kAtkF = coef(0.0003f); kRelF = coef(0.15f); kAtkS = coef(0.02f); kRelS = coef(0.15f); kCpA = 1.f; kCpR = coef(0.12f); kMcA = coef(0.01f); kMcR = coef(0.2f);
