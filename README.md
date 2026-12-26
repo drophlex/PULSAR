@@ -9,7 +9,7 @@ Dark Funk Durcal design · built at <b>Polaris Sound Lab</b>, Mérida, Yucatán,
 <a href="https://drophlex.github.io/PULSAR/firmware/"><b>🎹 Install on the FM-1</b></a> &nbsp;·&nbsp;
 <a href="manual/PULSAR-Manual-EN.pdf"><b>📘 Manual (English)</b></a> &nbsp;·&nbsp;
 <a href="manual/PULSAR-Manual-ES.pdf"><b>Manual (Español)</b></a> &nbsp;·&nbsp;
-<a href="https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=PULSAR&currency_code=USD"><b>♥ Donate</b></a>
+<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20PULSAR&currency_code=USD&no_shipping=1"><b>♥ Donate</b></a>
 </p>
 
 <p align="center"><img src="docs/images/live.jpg" width="900" alt="PULSAR, the LIVE view"></p>
@@ -120,7 +120,7 @@ Built on [Felucca 1.8.2](https://github.com/hugelton/Felucca)'s drivers (GPL-3.0
 
 PULSAR is free software under the **GNU AGPL-3.0** ([LICENSE](LICENSE)). The sounds keep their own free licences ([sounds/CREDITS.md](sounds/CREDITS.md)). Names of machines and artists belong to their owners; PULSAR is not affiliated with them.
 
-If PULSAR makes your music better: **[♥ donate with PayPal](https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=PULSAR&currency_code=USD)**.
+If PULSAR makes your music better: **[♥ donate with PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20PULSAR&currency_code=USD&no_shipping=1)**.
 
 ---
 
@@ -148,4 +148,4 @@ PULSAR es una caja de ritmos para big beat, braindance, drill'n'bass, jungle y t
 
 📘 **Manuales en español:** [plug-in](manual/PULSAR-VST-Manual-ES.pdf) · [web](manual/PULSAR-Web-Manual-ES.pdf) · [FM-1](manual/PULSAR-FM1-Manual-ES.pdf) · [completo](manual/PULSAR-Manual-ES.pdf)
 
-Dark Funk Durcal design · construido en **Polaris Sound Lab**, Mérida, Yucatán, México. Si PULSAR mejora tu música: **[♥ dona con PayPal](https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=PULSAR&currency_code=USD)**.
+Dark Funk Durcal design · construido en **Polaris Sound Lab**, Mérida, Yucatán, México. Si PULSAR mejora tu música: **[♥ dona con PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20PULSAR&currency_code=USD&no_shipping=1)**.

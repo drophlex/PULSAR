@@ -6,7 +6,7 @@ L = 'en'
 ED = 'all'   # 'web', 'vst', 'fm1' or 'all'
 OUT = '/home/claude/man/pulsar'
 def T(en, es): return es if L == 'es' else en
-DON = 'https://www.paypal.com/donate/?business=drophlex%40gmail.com&amp;no_recurring=0&amp;item_name=PULSAR&amp;currency_code=USD'
+DON = 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=drophlex%40gmail.com&amp;item_name=Support%20PULSAR&amp;currency_code=USD&amp;no_shipping=1'
 WEB = 'https://drophlex.github.io/PULSAR/'
 REPO = 'https://github.com/drophlex/PULSAR'
 IG, YT = 'https://www.instagram.com/polaris.sound.lab/', 'https://www.youtube.com/@PolarisSoundLab'

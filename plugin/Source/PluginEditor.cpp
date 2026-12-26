@@ -99,7 +99,7 @@ juce::WebBrowserComponent::Options PulsarEditor::makeOptions() {
     .withNativeFunction("openUrl", [](const juce::Array<juce::var>& a, Completion done) {
       // only the donation page, the project's pages and Polaris Sound Lab open outside the plug-in
       auto url = a.size() > 0 ? a[0].toString() : juce::String();
-      if (url.startsWith("https://www.paypal.com/donate/") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/")
+      if (url.startsWith("https://www.paypal.com/cgi-bin/webscr?") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/")
           || url.startsWith("https://www.instagram.com/polaris.sound.lab") || url.startsWith("https://www.youtube.com/@PolarisSoundLab"))
         juce::URL(url).launchInDefaultBrowser();
       done(juce::var()); });
